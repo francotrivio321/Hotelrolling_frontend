@@ -6,6 +6,13 @@ import Footer from "./components/common/Footer";
 import Spinner from "./components/common/Spinner";
 import ProtectorAdmin from "./components/routes/ProtectorAdmin";
 import ProtectorUsuario from "./components/routes/ProtectorUsuario";
+import Inicio from "./components/pages/Inicio";
+import Galeria from "./components/pages/Galeria";
+import QuienesSomos from "./components/pages/QuienesSomos";
+import Contacto from "./components/pages/Contacto";
+import Login from "./components/pages/Login";
+import Registro from "./components/pages/Registro";
+import VerificarCuenta from "./components/pages/VerificarCuenta";
 import Error404 from "./components/pages/Error404";
 
 // Marcador temporal para vistas pendientes hasta integrar sus respectivas cards
@@ -56,7 +63,7 @@ function App() {
 
         <main className="flex-1">
           <Routes>
-            <Route path="/" element={<VistaPendiente titulo="Inicio" />} />
+            <Route path="/" element={<Inicio />} />
             <Route
               path="/habitaciones"
               element={<VistaPendiente titulo="Catálogo de Habitaciones" />}
@@ -65,21 +72,15 @@ function App() {
               path="/habitaciones/:id"
               element={<VistaPendiente titulo="Detalle de Habitación" />}
             />
-            <Route path="/galeria" element={<VistaPendiente titulo="Galería" />} />
-            <Route
-              path="/quienes-somos"
-              element={<VistaPendiente titulo="Quiénes Somos" />}
-            />
-            <Route path="/contacto" element={<VistaPendiente titulo="Contacto" />} />
+            <Route path="/galeria" element={<Galeria />} />
+            <Route path="/quienes-somos" element={<QuienesSomos />} />
+            <Route path="/contacto" element={<Contacto />} />
             <Route
               path="/login"
-              element={<VistaPendiente titulo="Iniciar Sesión" />}
+              element={<Login setUsuarioLogueado={setUsuarioLogueado} />}
             />
-            <Route path="/registro" element={<VistaPendiente titulo="Registro" />} />
-            <Route
-              path="/verificar-cuenta"
-              element={<VistaPendiente titulo="Verificar Cuenta" />}
-            />
+            <Route path="/registro" element={<Registro />} />
+            <Route path="/verificar-cuenta" element={<VerificarCuenta />} />
 
             {/* Rutas protegidas para cualquier usuario autenticado */}
             <Route element={<ProtectorUsuario usuarioLogueado={usuarioLogueado} />}>

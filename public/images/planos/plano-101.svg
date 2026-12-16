@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450">
+  <defs>
+    <pattern id="grid101" width="20" height="20" patternUnits="userSpaceOnUse">
+      <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#e7e5e4" stroke-width="0.7"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="450" fill="#FAF8F5"/>
+  <rect width="800" height="450" fill="url(#grid101)"/>
+
+  <!-- Header badge -->
+  <rect x="24" y="18" width="330" height="36" rx="8" fill="#1B3B36"/>
+  <text x="40" y="41" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#E5C158">PLANO HAB. #101 · CLASSIC SIMPLE · 28 m²</text>
+  <text x="776" y="40" text-anchor="end" font-family="Segoe UI, sans-serif" font-size="12" font-weight="600" fill="#57534e">Piso 1 · 7,00 m × 4,00 m</text>
+
+  <!-- Outer dimension lines -->
+  <line x1="110" y1="78" x2="690" y2="78" stroke="#B8860B" stroke-width="1.5"/>
+  <line x1="110" y1="70" x2="110" y2="86" stroke="#B8860B" stroke-width="1.5"/>
+  <line x1="690" y1="70" x2="690" y2="86" stroke="#B8860B" stroke-width="1.5"/>
+  <rect x="355" y="66" width="90" height="22" rx="4" fill="#FAF8F5"/>
+  <text x="400" y="81" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" font-weight="700" fill="#B8860B">7,00 m</text>
+
+  <line x1="78" y1="100" x2="78" y2="390" stroke="#B8860B" stroke-width="1.5"/>
+  <line x1="70" y1="100" x2="86" y2="100" stroke="#B8860B" stroke-width="1.5"/>
+  <line x1="70" y1="390" x2="86" y2="390" stroke="#B8860B" stroke-width="1.5"/>
+  <text x="64" y="250" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" font-weight="700" fill="#B8860B" transform="rotate(-90 64 250)">4,00 m</text>
+
+  <!-- Main floor container -->
+  <rect x="110" y="100" width="580" height="290" fill="#FFFFFF" stroke="#1B3B36" stroke-width="5"/>
+
+  <!-- Bathroom zone (left) -->
+  <rect x="110" y="100" width="185" height="205" fill="#F5F3EE" stroke="#1B3B36" stroke-width="3"/>
+  <!-- Shower -->
+  <rect x="118" y="108" width="76" height="82" fill="#E6EFEA" stroke="#1B3B36" stroke-width="1.5"/>
+  <circle cx="156" cy="149" r="9" fill="none" stroke="#1B3B36" stroke-width="1.5"/>
+  <text x="156" y="182" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="10" fill="#1B3B36">Ducha lluvia</text>
+  <!-- Vanity & Toilet -->
+  <rect x="215" y="108" width="72" height="36" rx="4" fill="#FFFFFF" stroke="#57534e" stroke-width="1.5"/>
+  <ellipse cx="251" cy="126" rx="16" ry="10" fill="#FAF8F5" stroke="#57534e" stroke-width="1.2"/>
+  <ellipse cx="255" cy="240" rx="16" ry="22" fill="#FFFFFF" stroke="#57534e" stroke-width="1.5"/>
+  <text x="202" y="294" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" font-weight="700" fill="#1B3B36">BAÑO PRIVADO</text>
+  <text x="202" y="276" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="10" fill="#78716c">2,20 × 2,60 m</text>
+
+  <!-- Entry hall + Closet -->
+  <rect x="110" y="305" width="185" height="85" fill="#FAF8F5" stroke="#1B3B36" stroke-width="2"/>
+  <rect x="120" y="313" width="105" height="28" fill="#E7E5E4" stroke="#57534e" stroke-width="1.2"/>
+  <text x="172" y="331" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="10" fill="#44403c">Placard + Caja fuerte</text>
+  <text x="202" y="374" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="11" font-weight="600" fill="#1B3B36">ACCESO</text>
+
+  <!-- Bedroom zone (right) -->
+  <!-- Queen Bed -->
+  <rect x="435" y="122" width="160" height="145" rx="6" fill="#FAF8F5" stroke="#1B3B36" stroke-width="2"/>
+  <rect x="447" y="130" width="62" height="28" rx="5" fill="#FFFFFF" stroke="#78716c" stroke-width="1.2"/>
+  <rect x="521" y="130" width="62" height="28" rx="5" fill="#FFFFFF" stroke="#78716c" stroke-width="1.2"/>
+  <line x1="435" y1="176" x2="595" y2="176" stroke="#D4AF37" stroke-width="2"/>
+  <text x="515" y="218" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" font-weight="700" fill="#1B3B36">Cama Queen</text>
+  <text x="515" y="236" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="10" fill="#78716c">1,60 × 2,00 m · 2 huésp.</text>
+  <!-- Nightstands -->
+  <rect x="398" y="124" width="28" height="32" rx="3" fill="#E7E5E4" stroke="#57534e" stroke-width="1.2"/>
+  <rect x="604" y="124" width="28" height="32" rx="3" fill="#E7E5E4" stroke="#57534e" stroke-width="1.2"/>
+
+  <!-- Executive Desk & Nespresso -->
+  <rect x="315" y="325" width="175" height="52" rx="4" fill="#F5F3EE" stroke="#1B3B36" stroke-width="1.5"/>
+  <text x="402" y="355" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="11" font-weight="600" fill="#1B3B36">Escritorio + Nespresso</text>
+
+  <!-- Smart TV wall -->
+  <rect x="525" y="366" width="120" height="12" rx="2" fill="#1C1917"/>
+  <text x="585" y="358" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="10" fill="#57534e">Smart TV 55"</text>
+
+  <!-- Window right side -->
+  <line x1="690" y1="135" x2="690" y2="345" stroke="#0284c7" stroke-width="6"/>
+  <text x="720" y="245" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="11" font-weight="600" fill="#0369a1" transform="rotate(90 720 245)">Ventanal Jardín Interno</text>
+
+  <!-- Footer legend -->
+  <text x="400" y="426" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="11" fill="#57534e">Distribución orientativa · Insonorización doble vidrio · Acceso a desayuno buffet incluido</text>
+</svg>

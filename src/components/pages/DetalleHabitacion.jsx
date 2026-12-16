@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import { useForm } from "react-hook-form";
+import Swal from "sweetalert2";
 import {
   ArrowLeft,
   Bath,
@@ -11,16 +13,18 @@ import {
   Clock,
   Coffee,
   Expand,
+  Info,
   MapPin,
   Maximize2,
+  ShieldAlert,
   ShieldCheck,
   Sparkles,
   Users,
   X,
 } from "lucide-react";
-import { buscarHabitacionPorId } from "../../helpers/queries";
+import { buscarHabitacionPorId, crearReserva } from "../../helpers/queries";
 import { extraerErrorHttp } from "../../helpers/api";
-import { formatearFecha, formatearPrecio } from "../../helpers/validaciones";
+import { aInputDate, formatearFecha, formatearPrecio, hoyISO } from "../../helpers/validaciones";
 import {
   FOTOS_SERVICIOS,
   IMAGEN_HABITACION_RESPALDO,
@@ -30,7 +34,10 @@ import Spinner from "../common/Spinner";
 import AlertaErrorHttp from "../common/AlertaErrorHttp";
 import Error404 from "./Error404";
 
+const MS_POR_DIA = 24 * 60 * 60 * 1000;
 const CANTIDAD_FOTOS = 3;
+const MAX_HUESPEDES_API = 10;
+const REGEX_FECHA = /^\d{4}-\d{2}-\d{2}$/;
 
 // Si una foto no carga, se reemplaza una sola vez por la imagen por defecto
 const usarImagenRespaldo = (evento) => {
@@ -40,9 +47,25 @@ const usarImagenRespaldo = (evento) => {
   imagen.src = IMAGEN_HABITACION_RESPALDO;
 };
 
-const DetalleHabitacion = () => {
+// Noches y total estimado entre dos fechas YYYY-MM-DD (en UTC, igual que el backend)
+const calcularResumen = (entrada, salida, precio) => {
+  if (!REGEX_FECHA.test(entrada || "") || !REGEX_FECHA.test(salida || "")) return null;
+  const noches = Math.round((Date.parse(salida) - Date.parse(entrada)) / MS_POR_DIA);
+  if (!Number.isFinite(noches) || noches < 1) return null;
+  return { noches, total: noches * (Number(precio) || 0) };
+};
+
+// Reserva ya registrada que se superpone con el rango elegido (el día de salida queda libre)
+const buscarCruce = (reservadas, entrada, salida) =>
+  reservadas.find(
+    (reserva) => aInputDate(reserva.fechaEntrada) < salida && aInputDate(reserva.fechaSalida) > entrada
+  );
+
+const DetalleHabitacion = ({ usuarioLogueado }) => {
   const { id } = useParams();
+  const navigate = useNavigate();
   const botonCerrarRef = useRef(null);
+  const alertaReservaRef = useRef(null);
 
   const [habitacion, setHabitacion] = useState(null);
   const [fechasReservadas, setFechasReservadas] = useState([]);
@@ -50,12 +73,28 @@ const DetalleHabitacion = () => {
   const [errorCarga, setErrorCarga] = useState(null);
   const [indiceFoto, setIndiceFoto] = useState(0);
   const [vistaAmpliada, setVistaAmpliada] = useState(null);
+  const [errorReserva, setErrorReserva] = useState(null);
+  const [enviando, setEnviando] = useState(false);
+
+  const {
+    register,
+    handleSubmit,
+    watch,
+    reset,
+    formState: { errors },
+  } = useForm({
+    mode: "onTouched",
+    defaultValues: { fechaEntrada: "", fechaSalida: "", huespedes: 1, comentarios: "" },
+  });
+  const fechaEntrada = watch("fechaEntrada");
+  const fechaSalida = watch("fechaSalida");
 
   // Carga la habitación y sus fechas ocupadas cada vez que cambia el :id de la URL
   useEffect(() => {
     let vigente = true;
     setCargando(true);
     setErrorCarga(null);
+    setErrorReserva(null);
     setIndiceFoto(0);
     setVistaAmpliada(null);
 
@@ -102,6 +141,47 @@ const DetalleHabitacion = () => {
   }, [vistaAmpliada]);
 
   const moverCarrusel = (paso) => setIndiceFoto((i) => (i + paso + CANTIDAD_FOTOS) % CANTIDAD_FOTOS);
+
+  // Vuelve a pedir las fechas ocupadas (por ejemplo, después de un cruce 409)
+  const recargarFechasOcupadas = async () => {
+    try {
+      const { data } = await buscarHabitacionPorId(id);
+      setFechasReservadas(Array.isArray(data.fechasReservadas) ? data.fechasReservadas : []);
+    } catch {
+      // Si falla, se conserva la lista anterior: el backend vuelve a controlar al reservar
+    }
+  };
+
+  // El backend vuelve a validar todo y responde 409 si las fechas se cruzan con otra reserva
+  const onSubmitReserva = async (datos) => {
+    try {
+      setEnviando(true);
+      setErrorReserva(null);
+      const { data } = await crearReserva({
+        habitacionId: habitacion._id,
+        fechaEntrada: datos.fechaEntrada,
+        fechaSalida: datos.fechaSalida,
+        huespedes: Number(datos.huespedes),
+        comentarios: datos.comentarios.trim(),
+      });
+
+      await Swal.fire({
+        title: "Reserva confirmada",
+        text: `${data.mensaje} Total: ${formatearPrecio(data.reserva?.precioTotal)}.`,
+        icon: "success",
+        confirmButtonColor: "#1b3b36",
+      });
+      reset();
+      navigate("/mis-reservas");
+    } catch (error) {
+      const errorHttp = extraerErrorHttp(error);
+      setErrorReserva(errorHttp);
+      if (errorHttp.codigo === 409) recargarFechasOcupadas();
+      setTimeout(() => alertaReservaRef.current?.scrollIntoView({ behavior: "smooth", block: "center" }), 0);
+    } finally {
+      setEnviando(false);
+    }
+  };
 
   if (cargando) return <Spinner texto="Cargando la habitación..." />;
   if (errorCarga?.codigo === 404) return <Error404 errorBackend={errorCarga} />;
@@ -173,6 +253,15 @@ const DetalleHabitacion = () => {
       boton: "Ver vista",
     },
   ];
+
+  // Rango que se puede reservar: desde hoy (o el inicio de temporada) hasta el fin de temporada
+  const inicioTemporada = aInputDate(habitacion.fechaInicioDisponible);
+  const finTemporada = aInputDate(habitacion.fechaFinDisponible);
+  const fechaMinima = inicioTemporada > hoyISO() ? inicioTemporada : hoyISO();
+  const temporadaTerminada = !finTemporada || fechaMinima >= finTemporada;
+  const maxHuespedes = Math.min(Number(habitacion.capacidad) || 1, MAX_HUESPEDES_API);
+  const resumen = calcularResumen(fechaEntrada, fechaSalida, habitacion.precio);
+  const esAdmin = usuarioLogueado?.rol === "admin";
 
   return (
     <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
@@ -457,12 +546,220 @@ const DetalleHabitacion = () => {
 
         {/* Panel de reserva */}
         <aside className="lg:col-span-1">
-          <div className="lg:sticky lg:top-24 bg-white rounded-2xl border border-stone-200 p-6 shadow-md space-y-2">
-            <h2 className="font-display text-2xl font-bold text-obsidian">Reservar</h2>
-            <p className="text-sm text-stone-500">
-              {formatearPrecio(habitacion.precio)} por noche · hasta {habitacion.capacidad}{" "}
-              {Number(habitacion.capacidad) === 1 ? "huésped" : "huéspedes"}
-            </p>
+          <div className="lg:sticky lg:top-24 bg-white rounded-2xl border border-stone-200 p-6 shadow-md space-y-5">
+            <div>
+              <h2 className="font-display text-2xl font-bold text-obsidian">Reservar</h2>
+              <p className="text-sm text-stone-500">
+                {formatearPrecio(habitacion.precio)} por noche · hasta {maxHuespedes}{" "}
+                {maxHuespedes === 1 ? "huésped" : "huéspedes"}
+              </p>
+            </div>
+
+            {!habitacion.disponible && (
+              <p className="rounded-xl bg-red-50 border border-red-200 p-4 text-sm text-red-800">
+                Esta habitación no está habilitada para nuevas reservas por el momento.
+              </p>
+            )}
+
+            {habitacion.disponible && temporadaTerminada && (
+              <p className="rounded-xl bg-amber-50 border border-amber-200 p-4 text-sm text-amber-900">
+                La temporada de esta habitación ya terminó. Elegí otra en el catálogo.
+              </p>
+            )}
+
+            {habitacion.disponible && !temporadaTerminada && !usuarioLogueado && (
+              <div className="space-y-4">
+                <p className="rounded-xl bg-stone-50 border border-stone-200 p-4 text-sm text-stone-700 flex items-start gap-2.5">
+                  <Info className="w-5 h-5 text-emerald-deep shrink-0 mt-0.5" />
+                  <span>Para reservar tenés que iniciar sesión con tu cuenta de huésped.</span>
+                </p>
+                <Link
+                  to="/login"
+                  className="block w-full text-center bg-emerald-deep hover:bg-obsidian text-white font-semibold py-3 rounded-xl transition-colors"
+                >
+                  Iniciar sesión para reservar
+                </Link>
+                <Link
+                  to="/registro"
+                  className="block w-full text-center border border-stone-300 text-stone-800 hover:bg-stone-50 font-medium py-2.5 rounded-xl text-sm transition-colors"
+                >
+                  ¿No tenés cuenta? Registrate
+                </Link>
+              </div>
+            )}
+
+            {habitacion.disponible && !temporadaTerminada && esAdmin && (
+              <div className="rounded-xl bg-amber-50 border border-amber-200 p-4 text-sm text-amber-900 space-y-3">
+                <p className="flex items-start gap-2">
+                  <ShieldAlert className="w-5 h-5 text-gold shrink-0 mt-0.5" />
+                  <span>
+                    Entraste como <strong>administrador</strong>. Las reservas se hacen desde una cuenta de huésped.
+                  </span>
+                </p>
+                <Link
+                  to={`/administrador/habitaciones/editar/${habitacion._id}`}
+                  className="block w-full text-center bg-emerald-deep hover:bg-obsidian text-white font-semibold py-2.5 rounded-xl text-sm"
+                >
+                  Editar esta habitación
+                </Link>
+              </div>
+            )}
+
+            {habitacion.disponible && !temporadaTerminada && usuarioLogueado && !esAdmin && (
+              <form onSubmit={handleSubmit(onSubmitReserva)} noValidate className="space-y-4">
+                {errorReserva && (
+                  <div ref={alertaReservaRef}>
+                    <AlertaErrorHttp error={errorReserva} />
+                  </div>
+                )}
+
+                <div>
+                  <label htmlFor="fechaEntrada" className="block text-sm font-medium text-stone-700 mb-1">
+                    Entrada (check-in)*
+                  </label>
+                  <input
+                    id="fechaEntrada"
+                    type="date"
+                    min={fechaMinima}
+                    max={finTemporada}
+                    aria-invalid={errors.fechaEntrada ? "true" : "false"}
+                    aria-describedby={errors.fechaEntrada ? "error-fechaEntrada" : undefined}
+                    className="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-deep"
+                    {...register("fechaEntrada", {
+                      required: "Elegí la fecha de entrada",
+                      deps: ["fechaSalida"],
+                      validate: (valor) => {
+                        if (valor < hoyISO()) return "La entrada no puede ser anterior a hoy";
+                        if (valor < fechaMinima) return `La habitación se habilita el ${formatearFecha(inicioTemporada)}`;
+                        if (valor >= finTemporada) return `La temporada termina el ${formatearFecha(finTemporada)}`;
+                        return true;
+                      },
+                    })}
+                  />
+                  {errors.fechaEntrada && (
+                    <p id="error-fechaEntrada" className="text-red-600 text-xs mt-1">
+                      {errors.fechaEntrada.message}
+                    </p>
+                  )}
+                </div>
+
+                <div>
+                  <label htmlFor="fechaSalida" className="block text-sm font-medium text-stone-700 mb-1">
+                    Salida (check-out)*
+                  </label>
+                  <input
+                    id="fechaSalida"
+                    type="date"
+                    min={fechaEntrada || fechaMinima}
+                    max={finTemporada}
+                    aria-invalid={errors.fechaSalida ? "true" : "false"}
+                    aria-describedby={errors.fechaSalida ? "error-fechaSalida" : undefined}
+                    className="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-deep"
+                    {...register("fechaSalida", {
+                      required: "Elegí la fecha de salida",
+                      validate: (valor, valores) => {
+                        if (valores.fechaEntrada && valor <= valores.fechaEntrada) {
+                          return "La salida tiene que ser posterior a la entrada";
+                        }
+                        if (valor > finTemporada) return `La temporada termina el ${formatearFecha(finTemporada)}`;
+                        const cruce = valores.fechaEntrada && buscarCruce(fechasReservadas, valores.fechaEntrada, valor);
+                        if (cruce) {
+                          return `Se cruza con una reserva del ${formatearFecha(cruce.fechaEntrada)} al ${formatearFecha(
+                            cruce.fechaSalida
+                          )}`;
+                        }
+                        return true;
+                      },
+                    })}
+                  />
+                  {errors.fechaSalida && (
+                    <p id="error-fechaSalida" className="text-red-600 text-xs mt-1">
+                      {errors.fechaSalida.message}
+                    </p>
+                  )}
+                </div>
+
+                <div>
+                  <label htmlFor="huespedes" className="block text-sm font-medium text-stone-700 mb-1">
+                    Huéspedes (máx. {maxHuespedes})*
+                  </label>
+                  <input
+                    id="huespedes"
+                    type="number"
+                    min={1}
+                    max={maxHuespedes}
+                    step={1}
+                    aria-invalid={errors.huespedes ? "true" : "false"}
+                    aria-describedby={errors.huespedes ? "error-huespedes" : undefined}
+                    className="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-deep"
+                    {...register("huespedes", {
+                      required: "Indicá cuántos huéspedes son",
+                      valueAsNumber: true,
+                      validate: (valor) => {
+                        if (!Number.isInteger(valor)) return "Ingresá un número entero";
+                        if (valor < 1) return "Tiene que haber al menos 1 huésped";
+                        if (valor > maxHuespedes) {
+                          return `Esta habitación admite hasta ${maxHuespedes} ${maxHuespedes === 1 ? "huésped" : "huéspedes"}`;
+                        }
+                        return true;
+                      },
+                    })}
+                  />
+                  {errors.huespedes && (
+                    <p id="error-huespedes" className="text-red-600 text-xs mt-1">
+                      {errors.huespedes.message}
+                    </p>
+                  )}
+                </div>
+
+                <div>
+                  <label htmlFor="comentarios" className="block text-sm font-medium text-stone-700 mb-1">
+                    Pedidos especiales (opcional)
+                  </label>
+                  <textarea
+                    id="comentarios"
+                    rows={3}
+                    maxLength={300}
+                    placeholder="Ej.: llegada tarde, cuna, almohadas hipoalergénicas..."
+                    aria-invalid={errors.comentarios ? "true" : "false"}
+                    aria-describedby={errors.comentarios ? "error-comentarios" : undefined}
+                    className="w-full rounded-xl border border-stone-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-deep"
+                    {...register("comentarios", {
+                      validate: (valor) => valor.trim().length <= 300 || "Máximo 300 caracteres",
+                    })}
+                  />
+                  {errors.comentarios && (
+                    <p id="error-comentarios" className="text-red-600 text-xs mt-1">
+                      {errors.comentarios.message}
+                    </p>
+                  )}
+                </div>
+
+                {resumen && (
+                  <div aria-live="polite" className="bg-stone-50 rounded-xl p-4 border border-stone-200 space-y-1.5 text-sm">
+                    <div className="flex justify-between text-stone-600">
+                      <span>
+                        {formatearPrecio(habitacion.precio)} × {resumen.noches}{" "}
+                        {resumen.noches === 1 ? "noche" : "noches"}
+                      </span>
+                      <span>{formatearPrecio(resumen.total)}</span>
+                    </div>
+                    <div className="flex justify-between font-bold text-obsidian text-base pt-2 border-t border-stone-200">
+                      <span>Total estimado</span>
+                      <span className="text-emerald-deep">{formatearPrecio(resumen.total)}</span>
+                    </div>
+                  </div>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={enviando}
+                  className="w-full bg-emerald-deep hover:bg-obsidian disabled:opacity-60 text-white font-semibold py-3 rounded-xl transition-colors cursor-pointer"
+                >
+                  {enviando ? "Confirmando disponibilidad..." : "Confirmar reserva"}
+                </button>
+              </form>
+            )}
           </div>
         </aside>
       </div>

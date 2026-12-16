@@ -8,6 +8,7 @@ import ProtectorAdmin from "./components/routes/ProtectorAdmin";
 import ProtectorUsuario from "./components/routes/ProtectorUsuario";
 import Inicio from "./components/pages/Inicio";
 import CatalogoHabitaciones from "./components/pages/CatalogoHabitaciones";
+import DetalleHabitacion from "./components/pages/DetalleHabitacion";
 import Galeria from "./components/pages/Galeria";
 import QuienesSomos from "./components/pages/QuienesSomos";
 import Contacto from "./components/pages/Contacto";
@@ -69,7 +70,7 @@ function App() {
             <Route path="/habitaciones" element={<CatalogoHabitaciones />} />
             <Route
               path="/habitaciones/:id"
-              element={<VistaPendiente titulo="Detalle de Habitación" />}
+              element={<DetalleHabitacion usuarioLogueado={usuarioLogueado} />}
             />
             <Route path="/galeria" element={<Galeria />} />
             <Route path="/quienes-somos" element={<QuienesSomos />} />

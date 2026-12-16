@@ -5,18 +5,27 @@ import {
   Bath,
   BedDouble,
   CalendarDays,
+  CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  Clock,
+  Coffee,
   Expand,
   MapPin,
   Maximize2,
+  ShieldCheck,
+  Sparkles,
   Users,
   X,
 } from "lucide-react";
 import { buscarHabitacionPorId } from "../../helpers/queries";
 import { extraerErrorHttp } from "../../helpers/api";
 import { formatearFecha, formatearPrecio } from "../../helpers/validaciones";
-import { IMAGEN_HABITACION_RESPALDO, obtenerFichaHabitacion } from "../../helpers/datosHabitaciones";
+import {
+  FOTOS_SERVICIOS,
+  IMAGEN_HABITACION_RESPALDO,
+  obtenerFichaHabitacion,
+} from "../../helpers/datosHabitaciones";
 import Spinner from "../common/Spinner";
 import AlertaErrorHttp from "../common/AlertaErrorHttp";
 import Error404 from "./Error404";
@@ -36,12 +45,13 @@ const DetalleHabitacion = () => {
   const botonCerrarRef = useRef(null);
 
   const [habitacion, setHabitacion] = useState(null);
+  const [fechasReservadas, setFechasReservadas] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [errorCarga, setErrorCarga] = useState(null);
   const [indiceFoto, setIndiceFoto] = useState(0);
   const [vistaAmpliada, setVistaAmpliada] = useState(null);
 
-  // Carga la habitación cada vez que cambia el :id de la URL
+  // Carga la habitación y sus fechas ocupadas cada vez que cambia el :id de la URL
   useEffect(() => {
     let vigente = true;
     setCargando(true);
@@ -53,6 +63,7 @@ const DetalleHabitacion = () => {
       .then(({ data }) => {
         if (!vigente) return;
         setHabitacion(data.habitacion);
+        setFechasReservadas(Array.isArray(data.fechasReservadas) ? data.fechasReservadas : []);
       })
       .catch((error) => {
         if (!vigente) return;
@@ -113,6 +124,10 @@ const DetalleHabitacion = () => {
 
   const ficha = obtenerFichaHabitacion(habitacion);
   const piso = Math.max(1, Math.floor(Number(habitacion.numero) / 100));
+  const servicios = Array.isArray(habitacion.servicios) ? habitacion.servicios : [];
+  const serviciosConFoto = servicios
+    .filter((nombre) => FOTOS_SERVICIOS[nombre])
+    .map((nombre) => ({ nombre, ...FOTOS_SERVICIOS[nombre] }));
 
   // Carrusel: 1) habitación, 2) baño, 3) espacio o servicio incluido
   const fotosCarrusel = [
@@ -333,6 +348,109 @@ const DetalleHabitacion = () => {
                   </div>
                 );
               })}
+            </div>
+
+            {/* Descripción */}
+            <div className="space-y-3">
+              <h2 className="font-display text-2xl font-bold text-obsidian flex items-center gap-2">
+                <Sparkles className="w-5 h-5 text-gold" /> Descripción y experiencia
+              </h2>
+              <p className="text-stone-700 leading-relaxed">{habitacion.descripcion}</p>
+              <p className="text-stone-600 text-sm leading-relaxed">{ficha.experiencia}</p>
+            </div>
+
+            {/* Servicios dinámicos: vienen de la habitación guardada en el backend */}
+            {servicios.length > 0 && (
+              <div className="space-y-4">
+                <h2 className="font-display text-2xl font-bold text-obsidian">Servicios incluidos</h2>
+                <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  {servicios.map((servicio) => (
+                    <li
+                      key={servicio}
+                      className="flex items-center gap-2.5 text-sm text-stone-700 bg-stone-50 border border-stone-200/70 rounded-xl px-3.5 py-2.5"
+                    >
+                      <CheckCircle2 className="w-4 h-4 text-emerald-deep shrink-0" /> <span>{servicio}</span>
+                    </li>
+                  ))}
+                </ul>
+
+                {serviciosConFoto.length > 0 && (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 pt-1">
+                    {serviciosConFoto.map((item) => (
+                      <button
+                        key={item.nombre}
+                        type="button"
+                        onClick={() => setVistaAmpliada({ url: item.foto, titulo: `${item.nombre}: ${item.texto}` })}
+                        className="group bg-ivory border border-stone-200 rounded-2xl overflow-hidden text-left hover:border-emerald-deep transition-colors cursor-zoom-in"
+                      >
+                        <div className="aspect-[16/10] overflow-hidden bg-stone-200">
+                          <img
+                            src={item.foto}
+                            alt={item.nombre}
+                            onError={usarImagenRespaldo}
+                            loading="lazy"
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                          />
+                        </div>
+                        <div className="p-3">
+                          <p className="text-xs font-bold text-emerald-deep">{item.nombre}</p>
+                          <p className="text-[11px] text-stone-600 mt-0.5 leading-snug">{item.texto}</p>
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Horarios y políticas */}
+            <div className="border-t border-stone-100 pt-6">
+              <h2 className="font-display text-2xl font-bold text-obsidian mb-4">Horarios y políticas</h2>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
+                <div className="rounded-xl border border-stone-200 p-3.5">
+                  <p className="font-semibold text-emerald-deep flex items-center gap-1.5 mb-1">
+                    <Clock className="w-4 h-4 text-gold" /> Check-in y check-out
+                  </p>
+                  <p className="text-xs text-stone-600">
+                    Ingreso desde las <strong>14:00</strong>. Salida hasta las <strong>11:00</strong>. Recepción 24 hs.
+                  </p>
+                </div>
+                <div className="rounded-xl border border-stone-200 p-3.5">
+                  <p className="font-semibold text-emerald-deep flex items-center gap-1.5 mb-1">
+                    <ShieldCheck className="w-4 h-4 text-gold" /> Cancelación
+                  </p>
+                  <p className="text-xs text-stone-600">
+                    Podés cancelar sin cargo desde <strong>Mis Reservas</strong> y las fechas se liberan al instante.
+                  </p>
+                </div>
+                <div className="rounded-xl border border-stone-200 p-3.5">
+                  <p className="font-semibold text-emerald-deep flex items-center gap-1.5 mb-1">
+                    <Coffee className="w-4 h-4 text-gold" /> Del hotel
+                  </p>
+                  <p className="text-xs text-stone-600">
+                    Ambiente libre de humo, Wi-Fi por fibra óptica y asistencia turística en recepción.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Fechas ocupadas */}
+            <div className="bg-amber-50/70 border border-amber-200/80 rounded-2xl p-4">
+              <h3 className="text-sm font-semibold text-amber-950 flex items-center gap-2 mb-2">
+                <CalendarDays className="w-4 h-4 text-gold" /> Fechas ya reservadas
+              </h3>
+              {fechasReservadas.length === 0 ? (
+                <p className="text-xs text-stone-700">No hay reservas próximas en esta habitación.</p>
+              ) : (
+                <ul className="space-y-1 text-xs text-amber-900">
+                  {fechasReservadas.map((reserva) => (
+                    <li key={reserva._id}>
+                      Ocupada del <strong>{formatearFecha(reserva.fechaEntrada)}</strong> al{" "}
+                      <strong>{formatearFecha(reserva.fechaSalida)}</strong> (el día de salida queda libre)
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
           </div>
         </div>

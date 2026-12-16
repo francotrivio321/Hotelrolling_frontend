@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import Swal from "sweetalert2";
-import { ArrowLeft, Save } from "lucide-react";
+import { ArrowLeft, Image as ImageIcon, Save, Upload } from "lucide-react";
 import {
   buscarHabitacionPorId,
   crearHabitacion,
@@ -12,8 +12,11 @@ import { extraerErrorHttp } from "../../../helpers/api";
 import {
   aInputDate,
   hoyISO,
+  MAX_BYTES_IMAGEN,
+  REGEX_URL_IMAGEN,
   SERVICIOS_DISPONIBLES,
   TIPOS_HABITACION,
+  TIPOS_IMAGEN_PERMITIDOS,
 } from "../../../helpers/validaciones";
 import Spinner from "../../common/Spinner";
 import AlertaErrorHttp from "../../common/AlertaErrorHttp";
@@ -32,6 +35,8 @@ const FormularioHabitacion = ({ titulo = "Crear habitación" }) => {
   const [cargando, setCargando] = useState(esEdicion);
   const [enviando, setEnviando] = useState(false);
   const [errorHttp, setErrorHttp] = useState(null);
+  const [modoImagen, setModoImagen] = useState("archivo");
+  const [previewImagen, setPreviewImagen] = useState("");
   const [servicios, setServicios] = useState([
     "Wi-Fi de alta velocidad",
     "Desayuno buffet incluido",
@@ -56,6 +61,20 @@ const FormularioHabitacion = ({ titulo = "Crear habitación" }) => {
   });
 
   const fechaInicioWatch = watch("fechaInicioDisponible");
+  const imagenUrlWatch = watch("imagenUrl");
+  const archivoWatch = watch("imagen");
+
+  // Genera la vista previa cuando se selecciona un archivo local o se escribe una URL
+  useEffect(() => {
+    if (modoImagen === "archivo" && archivoWatch?.[0]) {
+      const urlLocal = URL.createObjectURL(archivoWatch[0]);
+      setPreviewImagen(urlLocal);
+      return () => URL.revokeObjectURL(urlLocal);
+    }
+    if (modoImagen === "url" && imagenUrlWatch) {
+      setPreviewImagen(imagenUrlWatch);
+    }
+  }, [archivoWatch, imagenUrlWatch, modoImagen]);
 
   // Si estamos en modo Editar, precarga los valores de la habitación desde la API
   useEffect(() => {
@@ -77,6 +96,8 @@ const FormularioHabitacion = ({ titulo = "Crear habitación" }) => {
         setValue("fechaFinDisponible", aInputDate(hab.fechaFinDisponible));
         setValue("imagenUrl", hab.imagen);
         setServicios(hab.servicios || []);
+        setPreviewImagen(hab.imagen);
+        setModoImagen("url");
       } catch (error) {
         setErrorHttp(extraerErrorHttp(error));
       } finally {
@@ -92,7 +113,7 @@ const FormularioHabitacion = ({ titulo = "Crear habitación" }) => {
     );
   };
 
-  // Envía el formulario (crear o editar) hacia el backend
+  // Envía el formulario (crear o editar) usando FormData hacia el backend
   const onSubmit = async (datos) => {
     try {
       setEnviando(true);
@@ -100,6 +121,8 @@ const FormularioHabitacion = ({ titulo = "Crear habitación" }) => {
       const payload = {
         ...datos,
         servicios,
+        imagen: modoImagen === "archivo" ? datos.imagen : null,
+        imagenUrl: modoImagen === "url" ? datos.imagenUrl : "",
       };
 
       const { data } = esEdicion
@@ -340,6 +363,110 @@ const FormularioHabitacion = ({ titulo = "Crear habitación" }) => {
                 </p>
               )}
             </div>
+          </div>
+
+          {/* Foto: archivo o URL */}
+          <div className="bg-stone-50 rounded-2xl border border-stone-200 p-4 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-sm font-semibold text-stone-800">
+                Foto representativa
+                {esEdicion ? " (opcional si conservas la actual)" : "*"}
+              </span>
+              <div className="inline-flex rounded-lg border border-stone-300 bg-white p-0.5 text-xs">
+                <button
+                  type="button"
+                  onClick={() => setModoImagen("archivo")}
+                  className={`inline-flex items-center gap-1 px-3 py-1 rounded-md font-medium cursor-pointer ${
+                    modoImagen === "archivo"
+                      ? "bg-[#1B3B36] text-white"
+                      : "text-stone-600"
+                  }`}
+                >
+                  <Upload className="w-3.5 h-3.5" /> Subir archivo
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setModoImagen("url")}
+                  className={`inline-flex items-center gap-1 px-3 py-1 rounded-md font-medium cursor-pointer ${
+                    modoImagen === "url"
+                      ? "bg-[#1B3B36] text-white"
+                      : "text-stone-600"
+                  }`}
+                >
+                  <ImageIcon className="w-3.5 h-3.5" /> Pegar URL
+                </button>
+              </div>
+            </div>
+
+            {modoImagen === "archivo" ? (
+              <div>
+                <input
+                  id="hab-imagen"
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm"
+                  {...register("imagen", {
+                    validate: {
+                      requerido: (f) =>
+                        esEdicion ||
+                        modoImagen !== "archivo" ||
+                        Boolean(f?.[0]) ||
+                        "Debe seleccionar una imagen",
+                      formato: (f) =>
+                        !f?.[0] ||
+                        TIPOS_IMAGEN_PERMITIDOS.includes(f[0].type) ||
+                        "Solo JPG, PNG o WebP",
+                      tamano: (f) =>
+                        !f?.[0] ||
+                        f[0].size <= MAX_BYTES_IMAGEN ||
+                        "Máximo permitido 2 MB",
+                    },
+                  })}
+                />
+                {errors.imagen && (
+                  <p className="text-red-600 text-xs mt-1">
+                    {errors.imagen.message}
+                  </p>
+                )}
+              </div>
+            ) : (
+              <div>
+                <input
+                  id="hab-imagen-url"
+                  type="text"
+                  placeholder="https://images.unsplash.com/... o /images/..."
+                  className="w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-sm"
+                  {...register("imagenUrl", {
+                    validate: (val) => {
+                      if (modoImagen !== "url" || (!val && esEdicion)) {
+                        return true;
+                      }
+                      if (!val) return "Ingresa una URL de imagen válida";
+                      return (
+                        REGEX_URL_IMAGEN.test(val) ||
+                        "URL o ruta de imagen no válida"
+                      );
+                    },
+                  })}
+                />
+                {errors.imagenUrl && (
+                  <p className="text-red-600 text-xs mt-1">
+                    {errors.imagenUrl.message}
+                  </p>
+                )}
+              </div>
+            )}
+
+            {previewImagen && (
+              <div className="mt-2">
+                <p className="text-xs text-stone-500 mb-1.5">Vista previa:</p>
+                <img
+                  src={previewImagen}
+                  alt="Vista previa de la habitación"
+                  className="w-full max-h-52 object-cover rounded-xl border border-stone-200"
+                />
+              </div>
+            )}
           </div>
 
           {/* Servicios */}

@@ -2,15 +2,21 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import Swal from "sweetalert2";
 import {
+  Ban,
   BedDouble,
   CalendarCheck,
+  CheckCircle,
   Pencil,
   Plus,
   Trash2,
   Users,
 } from "lucide-react";
 import {
+  actualizarEstadoReserva,
   borrarHabitacion,
+  borrarUsuario,
+  cambiarEstadoUsuario,
+  eliminarReserva,
   listarHabitaciones,
   listarReservasAdmin,
   listarUsuarios,
@@ -20,7 +26,7 @@ import { formatearFecha, formatearPrecio } from "../../helpers/validaciones";
 import Spinner from "../common/Spinner";
 import AlertaErrorHttp from "../common/AlertaErrorHttp";
 
-const Administrador = () => {
+const Administrador = ({ usuarioLogueado }) => {
   const [tabActiva, setTabActiva] = useState("habitaciones");
   const [habitaciones, setHabitaciones] = useState([]);
   const [usuarios, setUsuarios] = useState([]);
@@ -50,7 +56,7 @@ const Administrador = () => {
     cargarTodo();
   }, []);
 
-  // Reutiliza la confirmación de SweetAlert2 y manejo de errores HTTP
+  // Reutiliza la confirmación de SweetAlert2 y manejo de errores HTTP para borrar/suspender
   const confirmarYEjecutar = async ({
     titulo,
     texto,
@@ -88,6 +94,77 @@ const Administrador = () => {
       accion: async () => {
         const { data } = await borrarHabitacion(hab._id);
         setHabitaciones((prev) => prev.filter((item) => item._id !== hab._id));
+        return data.mensaje;
+      },
+    });
+
+  const handleToggleSuspension = (usr) => {
+    const nuevoEstado = usr.estado === "activo" ? "suspendido" : "activo";
+    confirmarYEjecutar({
+      titulo:
+        nuevoEstado === "suspendido"
+          ? `¿Suspender a ${usr.nombre}?`
+          : `¿Reactivar a ${usr.nombre}?`,
+      texto:
+        nuevoEstado === "suspendido"
+          ? "El usuario no podrá iniciar sesión ni reservar mientras esté suspendido."
+          : "El usuario podrá volver a ingresar normalmente al sistema.",
+      textoBoton:
+        nuevoEstado === "suspendido" ? "Sí, suspender" : "Sí, reactivar",
+      colorBoton: nuevoEstado === "suspendido" ? "#b45309" : "#1B3B36",
+      tituloExito: "Estado actualizado",
+      accion: async () => {
+        const { data } = await cambiarEstadoUsuario(usr._id, nuevoEstado);
+        setUsuarios((prev) =>
+          prev.map((u) => (u._id === usr._id ? data.usuario : u))
+        );
+        return data.mensaje;
+      },
+    });
+  };
+
+  const handleBorrarUsuario = (usr) =>
+    confirmarYEjecutar({
+      titulo: `¿Eliminar al usuario ${usr.nombre}?`,
+      texto:
+        "Se eliminará la cuenta permanentemente y se liberarán sus reservas activas.",
+      textoBoton: "Sí, eliminar",
+      tituloExito: "Eliminado",
+      accion: async () => {
+        const { data } = await borrarUsuario(usr._id);
+        setUsuarios((prev) => prev.filter((u) => u._id !== usr._id));
+        return data.mensaje;
+      },
+    });
+
+  const handleCambiarEstadoReserva = async (reservaId, nuevoEstado) => {
+    try {
+      const { data } = await actualizarEstadoReserva(reservaId, nuevoEstado);
+      setReservas((prev) =>
+        prev.map((r) => (r._id === reservaId ? data.reserva : r))
+      );
+      Swal.fire({
+        title: "Reserva actualizada",
+        text: data.mensaje,
+        icon: "success",
+        timer: 1400,
+        showConfirmButton: false,
+      });
+    } catch (error) {
+      const parsed = extraerErrorHttp(error);
+      Swal.fire(parsed.titulo, `${parsed.mensaje} ${parsed.solucion}`, "error");
+    }
+  };
+
+  const handleBorrarReserva = (res) =>
+    confirmarYEjecutar({
+      titulo: "¿Eliminar registro de reserva?",
+      texto: "Esta acción borrará la reserva de la base de datos.",
+      textoBoton: "Sí, borrar",
+      tituloExito: "Eliminada",
+      accion: async () => {
+        const { data } = await eliminarReserva(res._id);
+        setReservas((prev) => prev.filter((item) => item._id !== res._id));
         return data.mensaje;
       },
     });
@@ -290,6 +367,203 @@ const Administrador = () => {
                               <Trash2 className="w-4 h-4" />
                             </button>
                           </div>
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+          )}
+
+          {/* TAB USUARIOS */}
+          {tabActiva === "usuarios" && (
+            <div className="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-x-auto">
+              <table className="w-full text-left text-sm min-w-[740px]">
+                <thead className="bg-stone-50 text-xs uppercase text-stone-500 border-b border-stone-200">
+                  <tr>
+                    <th className="py-3.5 px-4">Usuario</th>
+                    <th className="py-3.5 px-4">Correo</th>
+                    <th className="py-3.5 px-4">Rol</th>
+                    <th className="py-3.5 px-4">Estado</th>
+                    <th className="py-3.5 px-4 text-right">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-stone-100">
+                  {usuariosVisibles.length === 0 ? (
+                    <tr>
+                      <td
+                        colSpan={5}
+                        className="py-8 text-center text-stone-500"
+                      >
+                        Todavía no hay usuarios registrados.
+                      </td>
+                    </tr>
+                  ) : (
+                    usuariosVisibles.map((usr) => {
+                      const esMismoAdmin = usr._id === usuarioLogueado?._id;
+                      return (
+                        <tr key={usr._id} className="hover:bg-stone-50/70">
+                          <td className="py-3.5 px-4">
+                            <p className="font-semibold text-[#1C1917]">
+                              {usr.nombre}{" "}
+                              {esMismoAdmin && (
+                                <span className="text-[11px] font-medium text-[#B8860B]">
+                                  (Tú)
+                                </span>
+                              )}
+                            </p>
+                            {usr.telefono && (
+                              <p className="text-xs text-stone-500">
+                                {usr.telefono}
+                              </p>
+                            )}
+                          </td>
+                          <td className="py-3.5 px-4 text-stone-600">
+                            {usr.email}
+                          </td>
+                          <td className="py-3.5 px-4">
+                            <span
+                              className={`text-xs font-semibold uppercase px-2.5 py-1 rounded-full ${
+                                usr.rol === "admin"
+                                  ? "bg-amber-100 text-amber-900"
+                                  : "bg-stone-100 text-stone-700"
+                              }`}
+                            >
+                              {usr.rol}
+                            </span>
+                          </td>
+                          <td className="py-3.5 px-4">
+                            <span
+                              className={`text-xs font-semibold uppercase px-2.5 py-1 rounded-full ${
+                                usr.estado === "activo"
+                                  ? "bg-emerald-100 text-emerald-800"
+                                  : "bg-red-100 text-red-800"
+                              }`}
+                            >
+                              {usr.estado}
+                            </span>
+                          </td>
+                          <td className="py-3.5 px-4">
+                            <div className="flex items-center justify-end gap-1.5">
+                              {/* El admin no puede suspenderse ni borrarse a sí mismo */}
+                              {!esMismoAdmin && (
+                                <>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleToggleSuspension(usr)}
+                                    className={`p-2 rounded-lg cursor-pointer ${
+                                      usr.estado === "activo"
+                                        ? "text-amber-700 hover:bg-amber-50"
+                                        : "text-emerald-700 hover:bg-emerald-50"
+                                    }`}
+                                    title={
+                                      usr.estado === "activo"
+                                        ? "Suspender cuenta"
+                                        : "Reactivar cuenta"
+                                    }
+                                  >
+                                    {usr.estado === "activo" ? (
+                                      <Ban className="w-4 h-4" />
+                                    ) : (
+                                      <CheckCircle className="w-4 h-4" />
+                                    )}
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleBorrarUsuario(usr)}
+                                    className="p-2 rounded-lg text-red-600 hover:bg-red-50 cursor-pointer"
+                                    title="Eliminar usuario"
+                                  >
+                                    <Trash2 className="w-4 h-4" />
+                                  </button>
+                                </>
+                              )}
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })
+                  )}
+                </tbody>
+              </table>
+            </div>
+          )}
+
+          {/* TAB RESERVAS */}
+          {tabActiva === "reservas" && (
+            <div className="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-x-auto">
+              <table className="w-full text-left text-sm min-w-[780px]">
+                <thead className="bg-stone-50 text-xs uppercase text-stone-500 border-b border-stone-200">
+                  <tr>
+                    <th className="py-3.5 px-4">Huésped</th>
+                    <th className="py-3.5 px-4">Habitación</th>
+                    <th className="py-3.5 px-4">Fechas</th>
+                    <th className="py-3.5 px-4">Total</th>
+                    <th className="py-3.5 px-4">Estado</th>
+                    <th className="py-3.5 px-4 text-right">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-stone-100">
+                  {reservas.length === 0 ? (
+                    <tr>
+                      <td
+                        colSpan={6}
+                        className="py-8 text-center text-stone-500"
+                      >
+                        Todavía no hay reservas registradas.
+                      </td>
+                    </tr>
+                  ) : (
+                    reservas.map((res) => (
+                      <tr key={res._id} className="hover:bg-stone-50/70">
+                        <td className="py-3.5 px-4">
+                          <p className="font-semibold text-[#1C1917]">
+                            {res.usuario?.nombre || "Usuario eliminado"}
+                          </p>
+                          <p className="text-xs text-stone-500">
+                            {res.usuario?.email || "—"}
+                          </p>
+                        </td>
+                        <td className="py-3.5 px-4">
+                          {res.habitacion
+                            ? `#${res.habitacion.numero} — ${res.habitacion.nombre}`
+                            : "Habitación eliminada"}
+                        </td>
+                        <td className="py-3.5 px-4 text-xs text-stone-600">
+                          {formatearFecha(res.fechaEntrada)} →{" "}
+                          {formatearFecha(res.fechaSalida)} ({res.noches} noche
+                          {res.noches > 1 ? "s" : ""})
+                        </td>
+                        <td className="py-3.5 px-4 font-semibold text-[#1B3B36]">
+                          {formatearPrecio(res.precioTotal)}
+                        </td>
+                        <td className="py-3.5 px-4">
+                          <select
+                            aria-label="Estado de reserva"
+                            value={res.estado}
+                            onChange={(e) =>
+                              handleCambiarEstadoReserva(
+                                res._id,
+                                e.target.value
+                              )
+                            }
+                            className="rounded-lg border border-stone-300 px-2.5 py-1 text-xs font-medium bg-white"
+                          >
+                            <option value="confirmada">Confirmada</option>
+                            <option value="pendiente">Pendiente</option>
+                            <option value="cancelada">Cancelada</option>
+                          </select>
+                        </td>
+                        <td className="py-3.5 px-4 text-right">
+                          <button
+                            type="button"
+                            onClick={() => handleBorrarReserva(res)}
+                            className="p-2 rounded-lg text-red-600 hover:bg-red-50 cursor-pointer"
+                            title="Eliminar reserva"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
                         </td>
                       </tr>
                     ))

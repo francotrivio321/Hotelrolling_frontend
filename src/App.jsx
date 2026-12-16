@@ -7,12 +7,14 @@ import Spinner from "./components/common/Spinner";
 import ProtectorAdmin from "./components/routes/ProtectorAdmin";
 import ProtectorUsuario from "./components/routes/ProtectorUsuario";
 import Inicio from "./components/pages/Inicio";
+import CatalogoHabitaciones from "./components/pages/CatalogoHabitaciones";
 import Galeria from "./components/pages/Galeria";
 import QuienesSomos from "./components/pages/QuienesSomos";
 import Contacto from "./components/pages/Contacto";
 import Login from "./components/pages/Login";
 import Registro from "./components/pages/Registro";
 import VerificarCuenta from "./components/pages/VerificarCuenta";
+import Administrador from "./components/pages/Administrador";
 import Error404 from "./components/pages/Error404";
 
 // Marcador temporal para vistas pendientes hasta integrar sus respectivas cards
@@ -64,10 +66,7 @@ function App() {
         <main className="flex-1">
           <Routes>
             <Route path="/" element={<Inicio />} />
-            <Route
-              path="/habitaciones"
-              element={<VistaPendiente titulo="Catálogo de Habitaciones" />}
-            />
+            <Route path="/habitaciones" element={<CatalogoHabitaciones />} />
             <Route
               path="/habitaciones/:id"
               element={<VistaPendiente titulo="Detalle de Habitación" />}
@@ -97,7 +96,7 @@ function App() {
             >
               <Route
                 index
-                element={<VistaPendiente titulo="Panel Administrador" />}
+                element={<Administrador usuarioLogueado={usuarioLogueado} />}
               />
               <Route
                 path="habitaciones/crear"

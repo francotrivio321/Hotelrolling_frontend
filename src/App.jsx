@@ -15,20 +15,10 @@ import Contacto from "./components/pages/Contacto";
 import Login from "./components/pages/Login";
 import Registro from "./components/pages/Registro";
 import VerificarCuenta from "./components/pages/VerificarCuenta";
+import MisReservas from "./components/pages/MisReservas";
 import Administrador from "./components/pages/Administrador";
+import FormularioHabitacion from "./components/pages/habitacion/FormularioHabitacion";
 import Error404 from "./components/pages/Error404";
-
-// Marcador temporal para vistas pendientes hasta integrar sus respectivas cards
-const VistaPendiente = ({ titulo }) => (
-  <section className="max-w-4xl mx-auto px-6 py-20 text-center space-y-3">
-    <h1 className="text-3xl font-serif font-semibold text-emerald-deep">
-      {titulo}
-    </h1>
-    <p className="text-sm text-stone-600">
-      Sección habilitada en el enrutador principal de Rolling Grand Hotel.
-    </p>
-  </section>
-);
 
 function App() {
   const [usuarioLogueado, setUsuarioLogueado] = useState(null);
@@ -84,10 +74,7 @@ function App() {
 
             {/* Rutas protegidas para cualquier usuario autenticado */}
             <Route element={<ProtectorUsuario usuarioLogueado={usuarioLogueado} />}>
-              <Route
-                path="/mis-reservas"
-                element={<VistaPendiente titulo="Mis Reservas" />}
-              />
+              <Route path="/mis-reservas" element={<MisReservas />} />
             </Route>
 
             {/* Rutas protegidas exclusivamente para Administrador */}
@@ -101,11 +88,13 @@ function App() {
               />
               <Route
                 path="habitaciones/crear"
-                element={<VistaPendiente titulo="Agregar nueva habitación" />}
+                element={
+                  <FormularioHabitacion titulo="Agregar nueva habitación" />
+                }
               />
               <Route
                 path="habitaciones/editar/:id"
-                element={<VistaPendiente titulo="Editar habitación" />}
+                element={<FormularioHabitacion titulo="Editar habitación" />}
               />
             </Route>
 

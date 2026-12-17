@@ -25,6 +25,7 @@ import { extraerErrorHttp } from "../../helpers/api";
 import { formatearFecha, formatearPrecio } from "../../helpers/validaciones";
 import Spinner from "../common/Spinner";
 import AlertaErrorHttp from "../common/AlertaErrorHttp";
+import ModalEditarUsuario from "./admin/ModalEditarUsuario";
 
 const Administrador = ({ usuarioLogueado }) => {
   const [tabActiva, setTabActiva] = useState("habitaciones");
@@ -33,6 +34,7 @@ const Administrador = ({ usuarioLogueado }) => {
   const [reservas, setReservas] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [errorHttp, setErrorHttp] = useState(null);
+  const [usuarioEditando, setUsuarioEditando] = useState(null);
 
   // Carga las 3 colecciones del panel en paralelo con Promise.all
   useEffect(() => {
@@ -446,6 +448,14 @@ const Administrador = ({ usuarioLogueado }) => {
                           </td>
                           <td className="py-3.5 px-4">
                             <div className="flex items-center justify-end gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => setUsuarioEditando(usr)}
+                                className="p-2 rounded-lg text-stone-600 hover:text-[#1B3B36] hover:bg-stone-100 cursor-pointer"
+                                title="Editar usuario"
+                              >
+                                <Pencil className="w-4 h-4" />
+                              </button>
                               {/* El admin no puede suspenderse ni borrarse a sí mismo */}
                               {!esMismoAdmin && (
                                 <>
@@ -573,6 +583,21 @@ const Administrador = ({ usuarioLogueado }) => {
             </div>
           )}
         </>
+      )}
+
+      {usuarioEditando && (
+        <ModalEditarUsuario
+          usuario={usuarioEditando}
+          esUsuarioActual={usuarioEditando._id === usuarioLogueado?._id}
+          onCerrar={() => setUsuarioEditando(null)}
+          onActualizado={(usuarioActualizado) =>
+            setUsuarios((prev) =>
+              prev.map((u) =>
+                u._id === usuarioActualizado._id ? usuarioActualizado : u
+              )
+            )
+          }
+        />
       )}
     </section>
   );

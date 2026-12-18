@@ -22,7 +22,7 @@ import {
   Users,
   X,
 } from "lucide-react";
-import { buscarHabitacionPorId, crearReserva } from "../../helpers/queries";
+import { buscarHabitacionPorId, crearReserva, iniciarPagoReserva } from "../../helpers/queries";
 import { extraerErrorHttp } from "../../helpers/api";
 import { aInputDate, formatearFecha, formatearPrecio, hoyISO } from "../../helpers/validaciones";
 import {
@@ -165,14 +165,37 @@ const DetalleHabitacion = ({ usuarioLogueado }) => {
         comentarios: datos.comentarios.trim(),
       });
 
-      await Swal.fire({
-        title: "Reserva confirmada",
+      // La reserva queda pendiente hasta que se apruebe el pago con Mercado Pago (C27)
+      const eleccion = await Swal.fire({
+        title: "Reserva registrada",
         text: `${data.mensaje} Total: ${formatearPrecio(data.reserva?.precioTotal)}.`,
         icon: "success",
-        confirmButtonColor: "#1b3b36",
+        showCancelButton: true,
+        confirmButtonText: "Pagar con Mercado Pago",
+        cancelButtonText: "Pagar más tarde",
+        confirmButtonColor: "#0284c7",
+        allowOutsideClick: false,
       });
       reset();
-      navigate("/mis-reservas");
+      if (!eleccion.isConfirmed) {
+        navigate("/mis-reservas");
+        return;
+      }
+
+      try {
+        const { data: pago } = await iniciarPagoReserva(data.reserva._id);
+        window.location.assign(pago.urlPago);
+      } catch (errorPago) {
+        // La reserva ya existe: se avisa y se puede pagar después desde Mis Reservas
+        const detalle = extraerErrorHttp(errorPago);
+        await Swal.fire({
+          title: "No se pudo abrir Mercado Pago",
+          text: `${detalle.mensaje} Tu reserva quedó guardada: podés pagarla desde Mis Reservas.`,
+          icon: "warning",
+          confirmButtonColor: "#1b3b36",
+        });
+        navigate("/mis-reservas");
+      }
     } catch (error) {
       const errorHttp = extraerErrorHttp(error);
       setErrorReserva(errorHttp);

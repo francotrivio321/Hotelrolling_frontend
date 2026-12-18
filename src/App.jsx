@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
 import { obtenerPerfil } from "./helpers/queries";
 import Menu from "./components/common/Menu";
 import Footer from "./components/common/Footer";
@@ -19,6 +19,15 @@ import MisReservas from "./components/pages/MisReservas";
 import Administrador from "./components/pages/Administrador";
 import FormularioHabitacion from "./components/pages/habitacion/FormularioHabitacion";
 import Error404 from "./components/pages/Error404";
+
+// Restaura el scroll al inicio en cada cambio de ruta (desktop y mobile)
+const ScrollAlInicio = () => {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+  }, [pathname]);
+  return null;
+};
 
 function App() {
   const [usuarioLogueado, setUsuarioLogueado] = useState(null);
@@ -48,6 +57,7 @@ function App() {
 
   return (
     <BrowserRouter>
+      <ScrollAlInicio />
       <div className="min-h-screen flex flex-col bg-[#FAF8F5] text-[#1C1917]">
         <Menu
           usuarioLogueado={usuarioLogueado}

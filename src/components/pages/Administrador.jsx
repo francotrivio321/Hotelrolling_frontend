@@ -22,6 +22,7 @@ import {
   listarUsuarios,
 } from "../../helpers/queries";
 import { extraerErrorHttp } from "../../helpers/api";
+import { IMAGEN_HABITACION_RESPALDO } from "../../helpers/datosHabitaciones";
 import { formatearFecha, formatearPrecio } from "../../helpers/validaciones";
 import Spinner from "../common/Spinner";
 import AlertaErrorHttp from "../common/AlertaErrorHttp";
@@ -316,8 +317,15 @@ const Administrador = ({ usuarioLogueado }) => {
                         <td className="py-3.5 px-4">
                           <div className="flex items-center gap-3">
                             <img
-                              src={hab.imagen}
+                              src={hab.imagen || IMAGEN_HABITACION_RESPALDO}
                               alt={hab.nombre}
+                              onError={(e) => {
+                                if (!e.currentTarget.dataset.respaldo) {
+                                  e.currentTarget.dataset.respaldo = "true";
+                                  e.currentTarget.src =
+                                    IMAGEN_HABITACION_RESPALDO;
+                                }
+                              }}
                               className="w-14 h-11 rounded-lg object-cover bg-stone-200 shrink-0"
                             />
                             <div>

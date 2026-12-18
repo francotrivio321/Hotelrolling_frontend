@@ -67,7 +67,7 @@ const QuienesSomos = () => {
             una plataforma digital de gestión hotelera diseñada para que
             reservar tu próxima estadía sea rápido, claro y seguro.
           </p>
-          <div className="grid grid-cols-3 gap-4 pt-3">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 pt-3">
             <div className="bg-white border border-stone-200 rounded-2xl p-4 text-center">
               <span className="font-display text-2xl font-bold text-[#1B3B36] block">
                 12+

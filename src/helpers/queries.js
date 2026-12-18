@@ -80,6 +80,14 @@ export const actualizarEstadoReserva = (id, estado) =>
 
 export const eliminarReserva = (id) => api.delete(`/reservas/${id}`);
 
+// --- PAGOS (Mercado Pago Checkout Pro) ---
+// Devuelve { urlPago } para redirigir al cliente a Mercado Pago
+export const iniciarPagoReserva = (id) => api.post(`/reservas/${id}/pago`);
+
+// El backend consulta el pago en Mercado Pago; pagoId es opcional (llega en la URL de retorno)
+export const verificarPagoReserva = (id, pagoId) =>
+  api.post(`/reservas/${id}/pago/verificar`, pagoId ? { pagoId } : {});
+
 // --- CONTACTO ---
 export const enviarMensajeContacto = (datos) => api.post("/contacto", datos);
 

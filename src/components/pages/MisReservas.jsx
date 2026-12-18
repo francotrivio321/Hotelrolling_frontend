@@ -1,8 +1,13 @@
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import Swal from "sweetalert2";
-import { CalendarDays, Users, XCircle } from "lucide-react";
-import { actualizarEstadoReserva, obtenerMisReservas } from "../../helpers/queries";
+import { CalendarDays, CreditCard, Users, XCircle } from "lucide-react";
+import {
+  actualizarEstadoReserva,
+  iniciarPagoReserva,
+  obtenerMisReservas,
+  verificarPagoReserva,
+} from "../../helpers/queries";
 import { extraerErrorHttp } from "../../helpers/api";
 import { aInputDate, formatearFecha, formatearPrecio, hoyISO } from "../../helpers/validaciones";
 import { IMAGEN_HABITACION_RESPALDO } from "../../helpers/datosHabitaciones";
@@ -24,31 +29,78 @@ const usarImagenRespaldo = (evento) => {
   imagen.src = IMAGEN_HABITACION_RESPALDO;
 };
 
+// Texto del estado en la etiqueta: una reserva pendiente es una reserva que espera el pago
+const ETIQUETA_ESTADO = { pendiente: "pago pendiente" };
+
+const AVISO_PAGO = {
+  aprobado: { titulo: "¡Pago aprobado!", icono: "success" },
+  en_proceso: { titulo: "Pago en proceso", icono: "info" },
+  rechazado: { titulo: "Pago rechazado", icono: "error" },
+  sin_pagar: { titulo: "No se completó el pago", icono: "info" },
+};
+
 // Una estadía termina el día de salida: desde ese día ya no se puede cancelar (igual que en el backend)
 const yaFinalizo = (reserva) => aInputDate(reserva.fechaSalida) <= hoyISO();
 
+const esIdReserva = (valor) => /^[a-f\d]{24}$/i.test(valor || "");
+
 const MisReservas = () => {
   const alertaRef = useRef(null);
+  const verificacionRef = useRef(null);
+  const [searchParams, setSearchParams] = useSearchParams();
   const [reservas, setReservas] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [errorHttp, setErrorHttp] = useState(null);
   const [cancelandoId, setCancelandoId] = useState(null);
+  const [pagandoId, setPagandoId] = useState(null);
 
   useEffect(() => {
     let vigente = true;
-    obtenerMisReservas()
-      .then(({ data }) => {
+
+    // Al volver de Mercado Pago la URL trae la reserva (external_reference) y, si hubo intento, el id del pago.
+    // La verificación se guarda en una ref para pedirla una sola vez aunque el efecto se ejecute dos veces.
+    const reservaRetorno = searchParams.get("external_reference");
+    if (esIdReserva(reservaRetorno) && !verificacionRef.current) {
+      const pagoId = [searchParams.get("payment_id"), searchParams.get("collection_id")].find((valor) =>
+        /^\d+$/.test(valor || "")
+      );
+      verificacionRef.current = verificarPagoReserva(reservaRetorno, pagoId)
+        .then(({ data }) => data)
+        .catch((error) => ({ error }));
+      setSearchParams({}, { replace: true });
+    }
+
+    const cargar = async () => {
+      const verificacion = verificacionRef.current ? await verificacionRef.current : null;
+      try {
+        const { data } = await obtenerMisReservas();
         if (vigente) setReservas(Array.isArray(data.reservas) ? data.reservas : []);
-      })
-      .catch((error) => {
+      } catch (error) {
         if (vigente) setErrorHttp(extraerErrorHttp(error));
-      })
-      .finally(() => {
+      } finally {
         if (vigente) setCargando(false);
+      }
+
+      if (!vigente || !verificacion) return;
+      verificacionRef.current = null;
+      if (verificacion.error) {
+        setErrorHttp(extraerErrorHttp(verificacion.error));
+        return;
+      }
+      const aviso = AVISO_PAGO[verificacion.reserva?.pago?.estado] || AVISO_PAGO.sin_pagar;
+      Swal.fire({
+        title: aviso.titulo,
+        text: verificacion.mensaje,
+        icon: aviso.icono,
+        confirmButtonColor: "#1b3b36",
       });
+    };
+
+    cargar();
     return () => {
       vigente = false;
     };
+    // Solo al montar: los parámetros de retorno se leen una vez y después se limpian de la URL
   }, []);
 
   const mostrarError = (error) => {
@@ -91,6 +143,21 @@ const MisReservas = () => {
       setCancelandoId(null);
     }
   };
+
+  // Pide a la API el link de Mercado Pago y sale del sitio para pagar
+  const pagarReserva = async (reserva) => {
+    try {
+      setPagandoId(reserva._id);
+      setErrorHttp(null);
+      const { data } = await iniciarPagoReserva(reserva._id);
+      window.location.assign(data.urlPago);
+    } catch (error) {
+      mostrarError(error);
+      setPagandoId(null);
+    }
+  };
+
+  const ocupado = cancelandoId !== null || pagandoId !== null;
 
   const activas = reservas.filter((r) => r.estado !== "cancelada" && !yaFinalizo(r)).length;
 
@@ -145,6 +212,8 @@ const MisReservas = () => {
             const finalizada = reserva.estado !== "cancelada" && yaFinalizo(reserva);
             const estadoVisible = finalizada ? "finalizada" : reserva.estado;
             const puedeCancelar = reserva.estado !== "cancelada" && !finalizada;
+            const estadoPago = reserva.pago?.estado;
+            const puedePagar = reserva.estado === "pendiente" && !finalizada && estadoPago !== "aprobado";
             const noches = Number(reserva.noches) || 0;
             const huespedes = Number(reserva.huespedes) || 0;
 
@@ -177,7 +246,7 @@ const MisReservas = () => {
                         ESTILO_ESTADO[estadoVisible] || ESTILO_ESTADO.finalizada
                       }`}
                     >
-                      {estadoVisible}
+                      {ETIQUETA_ESTADO[estadoVisible] || estadoVisible}
                     </span>
                   </div>
 
@@ -195,6 +264,16 @@ const MisReservas = () => {
                   {reserva.comentarios && (
                     <p className="text-xs text-stone-500 italic">Pedido especial: {reserva.comentarios}</p>
                   )}
+
+                  {estadoPago === "aprobado" && (
+                    <p className="text-xs font-semibold text-emerald-700">Pagada con Mercado Pago</p>
+                  )}
+                  {puedePagar && estadoPago === "en_proceso" && (
+                    <p className="text-xs text-amber-700">Mercado Pago está procesando un pago de esta reserva.</p>
+                  )}
+                  {puedePagar && estadoPago === "rechazado" && (
+                    <p className="text-xs text-red-700">El último pago fue rechazado. Podés intentarlo de nuevo.</p>
+                  )}
                 </div>
 
                 <div className="w-full sm:w-auto flex sm:flex-col items-center sm:items-end justify-between gap-2 pt-3 sm:pt-0 border-t sm:border-t-0 border-stone-100">
@@ -202,11 +281,22 @@ const MisReservas = () => {
                     <span className="text-xs text-stone-500 block">Total</span>
                     <span className="text-lg font-bold text-emerald-deep">{formatearPrecio(reserva.precioTotal)}</span>
                   </div>
+                  {puedePagar && (
+                    <button
+                      type="button"
+                      onClick={() => pagarReserva(reserva)}
+                      disabled={ocupado}
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-white bg-sky-600 hover:bg-sky-700 px-3 py-1.5 rounded-lg transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+                    >
+                      <CreditCard className="w-3.5 h-3.5" />
+                      {pagandoId === reserva._id ? "Redirigiendo..." : "Pagar con Mercado Pago"}
+                    </button>
+                  )}
                   {puedeCancelar && (
                     <button
                       type="button"
                       onClick={() => cancelarReserva(reserva)}
-                      disabled={cancelandoId !== null}
+                      disabled={ocupado}
                       className="inline-flex items-center gap-1 text-xs font-semibold text-red-700 hover:bg-red-50 border border-red-200 px-3 py-1.5 rounded-lg transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
                     >
                       <XCircle className="w-3.5 h-3.5" />

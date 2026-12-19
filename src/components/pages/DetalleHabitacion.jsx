@@ -83,7 +83,8 @@ const DetalleHabitacion = ({ usuarioLogueado }) => {
     reset,
     formState: { errors },
   } = useForm({
-    mode: "onTouched",
+    mode: "onChange",
+    reValidateMode: "onChange",
     defaultValues: { fechaEntrada: "", fechaSalida: "", huespedes: 1, comentarios: "" },
   });
   const fechaEntrada = watch("fechaEntrada");
@@ -284,6 +285,10 @@ const DetalleHabitacion = ({ usuarioLogueado }) => {
   const temporadaTerminada = !finTemporada || fechaMinima >= finTemporada;
   const maxHuespedes = Math.min(Number(habitacion.capacidad) || 1, MAX_HUESPEDES_API);
   const resumen = calcularResumen(fechaEntrada, fechaSalida, habitacion.precio);
+  const cruceFechas =
+    fechaEntrada && fechaSalida && fechaSalida > fechaEntrada
+      ? buscarCruce(fechasReservadas, fechaEntrada, fechaSalida)
+      : null;
   const esAdmin = usuarioLogueado?.rol === "admin";
 
   return (
@@ -315,16 +320,16 @@ const DetalleHabitacion = ({ usuarioLogueado }) => {
                 />
               </button>
 
-              <div className="absolute top-3 left-3 right-3 sm:top-4 sm:left-4 sm:right-4 flex flex-wrap gap-1.5 sm:gap-2 pointer-events-none">
-                <span className="px-2.5 sm:px-3.5 py-0.5 sm:py-1 rounded-full text-[11px] sm:text-xs font-semibold bg-obsidian/85 text-gold-light">
+              <div className="absolute top-3 left-3 right-3 sm:top-4 sm:left-4 sm:right-4 flex flex-wrap gap-1 sm:gap-2 pointer-events-none">
+                <span className="px-2 sm:px-3.5 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-xs font-semibold bg-obsidian/85 text-gold-light">
                   {habitacion.tipo}
                 </span>
-                <span className="px-2.5 sm:px-3.5 py-0.5 sm:py-1 rounded-full text-[11px] sm:text-xs font-semibold bg-white/95 text-obsidian">
+                <span className="px-2 sm:px-3.5 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-xs font-semibold bg-white/95 text-obsidian">
                   <span className="sm:hidden">Hab.</span>
                   <span className="hidden sm:inline">Habitación</span> {habitacion.numero} · Piso {piso}
                 </span>
                 <span
-                  className={`px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full text-[11px] sm:text-xs font-semibold ${
+                  className={`px-2 sm:px-3 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-xs font-semibold ${
                     habitacion.disponible ? "bg-emerald-deep/90 text-white" : "bg-red-900/90 text-red-50"
                   }`}
                 >
@@ -336,7 +341,7 @@ const DetalleHabitacion = ({ usuarioLogueado }) => {
                 type="button"
                 onClick={() => moverCarrusel(-1)}
                 aria-label="Foto anterior"
-                className="absolute left-3 top-[38%] sm:top-1/2 -translate-y-1/2 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-obsidian/75 hover:bg-emerald-deep text-white flex items-center justify-center shadow-lg cursor-pointer"
+                className="absolute left-3 top-[52%] sm:top-1/2 -translate-y-1/2 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-obsidian/75 hover:bg-emerald-deep text-white flex items-center justify-center shadow-lg cursor-pointer"
               >
                 <ChevronLeft className="w-5 h-5" />
               </button>
@@ -344,7 +349,7 @@ const DetalleHabitacion = ({ usuarioLogueado }) => {
                 type="button"
                 onClick={() => moverCarrusel(1)}
                 aria-label="Foto siguiente"
-                className="absolute right-3 top-[38%] sm:top-1/2 -translate-y-1/2 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-obsidian/75 hover:bg-emerald-deep text-white flex items-center justify-center shadow-lg cursor-pointer"
+                className="absolute right-3 top-[52%] sm:top-1/2 -translate-y-1/2 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-obsidian/75 hover:bg-emerald-deep text-white flex items-center justify-center shadow-lg cursor-pointer"
               >
                 <ChevronRight className="w-5 h-5" />
               </button>
@@ -776,8 +781,8 @@ const DetalleHabitacion = ({ usuarioLogueado }) => {
 
                 <button
                   type="submit"
-                  disabled={enviando}
-                  className="w-full bg-emerald-deep hover:bg-obsidian disabled:opacity-60 text-white font-semibold py-3 rounded-xl transition-colors cursor-pointer"
+                  disabled={enviando || Boolean(cruceFechas)}
+                  className="w-full bg-emerald-deep hover:bg-obsidian disabled:opacity-60 disabled:cursor-not-allowed text-white font-semibold py-3 rounded-xl transition-colors cursor-pointer"
                 >
                   {enviando ? "Confirmando disponibilidad..." : "Confirmar reserva"}
                 </button>

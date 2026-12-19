@@ -77,7 +77,12 @@ function App() {
             <Route path="/contacto" element={<Contacto />} />
             <Route
               path="/login"
-              element={<Login setUsuarioLogueado={setUsuarioLogueado} />}
+              element={
+                <Login
+                  usuarioLogueado={usuarioLogueado}
+                  setUsuarioLogueado={setUsuarioLogueado}
+                />
+              }
             />
             <Route path="/registro" element={<Registro />} />
             <Route path="/verificar-cuenta" element={<VerificarCuenta />} />

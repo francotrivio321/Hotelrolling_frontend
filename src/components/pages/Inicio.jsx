@@ -110,16 +110,16 @@ const Inicio = () => {
               luminosas y reserva online con verificación de disponibilidad en
               tiempo real.
             </p>
-            <div className="flex flex-wrap gap-4">
+            <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
               <Link
                 to="/habitaciones"
-                className="inline-flex items-center gap-2 bg-[#D4AF37] hover:bg-[#c29d2c] text-[#1C1917] font-semibold px-6 py-3.5 rounded-xl transition-colors shadow-lg"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#D4AF37] hover:bg-[#c29d2c] text-[#1C1917] font-semibold px-6 py-3.5 rounded-xl transition-colors shadow-lg"
               >
                 Explorar Habitaciones <ArrowRight className="w-4 h-4" />
               </Link>
               <Link
                 to="/galeria"
-                className="inline-flex items-center gap-2 bg-white/10 hover:bg-white/20 text-white border border-white/25 font-medium px-6 py-3.5 rounded-xl backdrop-blur-sm transition-colors"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-white/10 hover:bg-white/20 text-white border border-white/25 font-medium px-6 py-3.5 rounded-xl backdrop-blur-sm transition-colors"
               >
                 Ver Galería
               </Link>
@@ -131,7 +131,7 @@ const Inicio = () => {
             onSubmit={buscarDisponibilidad}
             className="mt-12 bg-[#FAF8F5] text-[#1C1917] rounded-2xl p-4 sm:p-6 shadow-2xl border border-stone-200 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end"
           >
-            <div>
+            <div className="min-w-0">
               <label
                 htmlFor="hero-entrada"
                 className="block text-xs font-semibold uppercase tracking-wider text-stone-600 mb-1.5"
@@ -143,11 +143,17 @@ const Inicio = () => {
                 type="date"
                 min={hoyISO()}
                 value={fechaEntrada}
-                onChange={(e) => setFechaEntrada(e.target.value)}
-                className="w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#1B3B36]"
+                onChange={(e) => {
+                  const nuevaEntrada = e.target.value;
+                  setFechaEntrada(nuevaEntrada);
+                  if (fechaSalida && nuevaEntrada && fechaSalida < nuevaEntrada) {
+                    setFechaSalida("");
+                  }
+                }}
+                className="block w-full min-w-0 max-w-full appearance-none rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#1B3B36]"
               />
             </div>
-            <div>
+            <div className="min-w-0">
               <label
                 htmlFor="hero-salida"
                 className="block text-xs font-semibold uppercase tracking-wider text-stone-600 mb-1.5"
@@ -160,7 +166,7 @@ const Inicio = () => {
                 min={fechaEntrada || hoyISO()}
                 value={fechaSalida}
                 onChange={(e) => setFechaSalida(e.target.value)}
-                className="w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#1B3B36]"
+                className="block w-full min-w-0 max-w-full appearance-none rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#1B3B36]"
               />
             </div>
             <div>

@@ -20,6 +20,11 @@
     overflow-x: clip;
   }
 
+  input[type="date"] {
+    max-width: 100%;
+    min-width: 0;
+  }
+
   h1,
   h2,
   h3,

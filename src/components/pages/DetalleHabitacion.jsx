@@ -336,7 +336,7 @@ const DetalleHabitacion = ({ usuarioLogueado }) => {
                 type="button"
                 onClick={() => moverCarrusel(-1)}
                 aria-label="Foto anterior"
-                className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-obsidian/75 hover:bg-emerald-deep text-white flex items-center justify-center shadow-lg cursor-pointer"
+                className="absolute left-3 top-[38%] sm:top-1/2 -translate-y-1/2 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-obsidian/75 hover:bg-emerald-deep text-white flex items-center justify-center shadow-lg cursor-pointer"
               >
                 <ChevronLeft className="w-5 h-5" />
               </button>
@@ -344,12 +344,12 @@ const DetalleHabitacion = ({ usuarioLogueado }) => {
                 type="button"
                 onClick={() => moverCarrusel(1)}
                 aria-label="Foto siguiente"
-                className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-obsidian/75 hover:bg-emerald-deep text-white flex items-center justify-center shadow-lg cursor-pointer"
+                className="absolute right-3 top-[38%] sm:top-1/2 -translate-y-1/2 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-obsidian/75 hover:bg-emerald-deep text-white flex items-center justify-center shadow-lg cursor-pointer"
               >
                 <ChevronRight className="w-5 h-5" />
               </button>
 
-              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/35 to-transparent px-4 py-3.5 flex flex-wrap items-end justify-between gap-3 pointer-events-none">
+              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/35 to-transparent px-4 py-2.5 sm:py-3.5 flex flex-wrap items-end justify-between gap-3 pointer-events-none">
                 <div>
                   <span className="text-[11px] uppercase tracking-widest text-gold-light font-semibold block">
                     {fotoActual.etiqueta} · {indiceFoto + 1} / {CANTIDAD_FOTOS}
@@ -370,7 +370,7 @@ const DetalleHabitacion = ({ usuarioLogueado }) => {
                   onClick={() => setIndiceFoto(indice)}
                   aria-pressed={indiceFoto === indice}
                   aria-label={`Ver foto ${indice + 1}: ${foto.titulo}`}
-                  className={`relative rounded-2xl overflow-hidden bg-stone-200 aspect-[16/10] border-2 cursor-pointer transition-all ${
+                  className={`relative rounded-2xl overflow-hidden aspect-[16/10] bg-stone-200 border-2 cursor-pointer transition-all ${
                     indiceFoto === indice
                       ? "border-emerald-deep ring-2 ring-emerald-deep/30 shadow-md"
                       : "border-transparent opacity-75 hover:opacity-100"

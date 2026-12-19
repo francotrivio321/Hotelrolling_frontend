@@ -269,7 +269,7 @@ const Administrador = ({ usuarioLogueado }) => {
               key={tab.id}
               type="button"
               onClick={() => setTabActiva(tab.id)}
-              className={`flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-colors cursor-pointer ${
+              className={`flex-1 sm:flex-none whitespace-nowrap inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-semibold cursor-pointer ${
                 tabActiva === tab.id
                   ? "bg-[#1B3B36] text-white shadow-sm"
                   : "bg-white text-stone-700 border border-stone-200 hover:bg-stone-50"
@@ -290,8 +290,8 @@ const Administrador = ({ usuarioLogueado }) => {
           {/* TAB HABITACIONES */}
           {tabActiva === "habitaciones" && (
             <div className="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
-              {/* Vista móvil en tarjetas */}
-              <div className="md:hidden divide-y divide-stone-100">
+              {/* Vista móvil y tablet en tarjetas (sin scroll horizontal) */}
+              <div className="lg:hidden divide-y divide-stone-100">
                 {habitaciones.length === 0 ? (
                   <p className="py-8 px-4 text-center text-sm text-stone-500">
                     No hay habitaciones cargadas todavía.
@@ -365,7 +365,7 @@ const Administrador = ({ usuarioLogueado }) => {
               </div>
 
               {/* Vista escritorio en tabla */}
-              <div className="hidden md:block overflow-x-auto">
+              <div className="hidden lg:block overflow-x-auto">
                 <table className="w-full text-left text-sm min-w-[760px]">
                   <thead className="bg-stone-50 text-xs uppercase text-stone-500 border-b border-stone-200">
                     <tr>
@@ -466,8 +466,8 @@ const Administrador = ({ usuarioLogueado }) => {
           {/* TAB USUARIOS */}
           {tabActiva === "usuarios" && (
             <div className="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
-              {/* Vista móvil en tarjetas */}
-              <div className="md:hidden divide-y divide-stone-100">
+              {/* Vista móvil y tablet en tarjetas (sin scroll horizontal) */}
+              <div className="lg:hidden divide-y divide-stone-100">
                 {usuariosVisibles.length === 0 ? (
                   <p className="py-8 px-4 text-center text-sm text-stone-500">
                     Todavía no hay usuarios registrados.
@@ -565,7 +565,7 @@ const Administrador = ({ usuarioLogueado }) => {
               </div>
 
               {/* Vista escritorio en tabla */}
-              <div className="hidden md:block overflow-x-auto">
+              <div className="hidden lg:block overflow-x-auto">
                 <table className="w-full text-left text-sm min-w-[740px]">
                   <thead className="bg-stone-50 text-xs uppercase text-stone-500 border-b border-stone-200">
                     <tr>
@@ -689,8 +689,8 @@ const Administrador = ({ usuarioLogueado }) => {
           {/* TAB RESERVAS */}
           {tabActiva === "reservas" && (
             <div className="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
-              {/* Vista móvil en tarjetas */}
-              <div className="md:hidden divide-y divide-stone-100">
+              {/* Vista móvil y tablet en tarjetas (sin scroll horizontal) */}
+              <div className="lg:hidden divide-y divide-stone-100">
                 {reservas.length === 0 ? (
                   <p className="py-8 px-4 text-center text-sm text-stone-500">
                     Todavía no hay reservas registradas.
@@ -749,7 +749,7 @@ const Administrador = ({ usuarioLogueado }) => {
               </div>
 
               {/* Vista escritorio en tabla */}
-              <div className="hidden md:block overflow-x-auto">
+              <div className="hidden lg:block overflow-x-auto">
                 <table className="w-full text-left text-sm min-w-[780px]">
                   <thead className="bg-stone-50 text-xs uppercase text-stone-500 border-b border-stone-200">
                     <tr>

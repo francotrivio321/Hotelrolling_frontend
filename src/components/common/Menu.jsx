@@ -132,9 +132,12 @@ const Menu = ({ usuarioLogueado, setUsuarioLogueado }) => {
             </>
           ) : (
             <>
-              <span className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-stone-100 border border-stone-200">
-                <User className="w-4 h-4 text-gold" />
-                <span className="text-sm font-medium text-stone-800 max-w-[110px] xl:max-w-[140px] truncate">
+              <span
+                className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-stone-100 border border-stone-200"
+                title={usuarioLogueado.nombre}
+              >
+                <User className="w-4 h-4 text-gold shrink-0" />
+                <span className="text-sm font-medium text-stone-800 max-w-[160px] xl:max-w-[240px] truncate">
                   {usuarioLogueado.nombre}
                 </span>
               </span>
@@ -208,9 +211,10 @@ const Menu = ({ usuarioLogueado, setUsuarioLogueado }) => {
                 </Link>
               </>
             ) : (
-              <div className="flex items-center justify-between gap-3">
-                <span className="text-sm font-medium text-stone-800 truncate">
-                  {usuarioLogueado.nombre} ({usuarioLogueado.rol})
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-sm font-medium text-stone-800 leading-snug">
+                  {usuarioLogueado.nombre}{" "}
+                  <span className="text-xs text-stone-500">({usuarioLogueado.rol})</span>
                 </span>
                 <button
                   type="button"

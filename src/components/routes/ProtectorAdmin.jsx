@@ -1,8 +1,11 @@
 import { Navigate, Outlet } from "react-router-dom";
 
 const ProtectorAdmin = ({ usuarioLogueado }) => {
-  if (!usuarioLogueado || usuarioLogueado.rol !== "admin") {
+  if (!usuarioLogueado) {
     return <Navigate to="/login" replace />;
+  }
+  if (usuarioLogueado.rol !== "admin") {
+    return <Navigate to="/habitaciones" replace />;
   }
   return <Outlet />;
 };

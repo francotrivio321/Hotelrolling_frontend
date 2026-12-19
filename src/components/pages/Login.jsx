@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, Navigate, useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import Swal from "sweetalert2";
 import { Eye, EyeOff, LogIn } from "lucide-react";
@@ -8,7 +8,7 @@ import { extraerErrorHttp } from "../../helpers/api";
 import { REGEX_EMAIL } from "../../helpers/validaciones";
 import AlertaErrorHttp from "../common/AlertaErrorHttp";
 
-const Login = ({ setUsuarioLogueado }) => {
+const Login = ({ usuarioLogueado, setUsuarioLogueado }) => {
   const [mostrarClave, setMostrarClave] = useState(false);
   const [enviando, setEnviando] = useState(false);
   const [errorHttp, setErrorHttp] = useState(null);
@@ -18,6 +18,16 @@ const Login = ({ setUsuarioLogueado }) => {
     handleSubmit,
     formState: { errors },
   } = useForm();
+
+  // Si el usuario ya tiene sesión activa, redirige fuera del login (sin cortar el Swal al loguearse)
+  if (usuarioLogueado && !enviando) {
+    return (
+      <Navigate
+        to={usuarioLogueado.rol === "admin" ? "/administrador" : "/habitaciones"}
+        replace
+      />
+    );
+  }
 
   // Envía credenciales al backend; el JWT llega guardado en una cookie httpOnly
   const onSubmit = async (credenciales) => {

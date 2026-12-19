@@ -89,7 +89,7 @@ const Menu = ({ usuarioLogueado, setUsuarioLogueado }) => {
         </Link>
 
         {/* Enlaces desktop */}
-        <ul className="hidden lg:flex items-center gap-7">
+        <ul className="hidden lg:flex items-center gap-5 xl:gap-7">
           {ENLACES_PUBLICOS.map((link) => (
             <li key={link.to}>
               <NavLink to={link.to} end={link.end} className={claseLink}>
@@ -134,7 +134,7 @@ const Menu = ({ usuarioLogueado, setUsuarioLogueado }) => {
             <>
               <span className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-stone-100 border border-stone-200">
                 <User className="w-4 h-4 text-gold" />
-                <span className="text-sm font-medium text-stone-800 max-w-[140px] truncate">
+                <span className="text-sm font-medium text-stone-800 max-w-[110px] xl:max-w-[140px] truncate">
                   {usuarioLogueado.nombre}
                 </span>
               </span>

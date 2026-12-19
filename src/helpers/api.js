@@ -1,6 +1,13 @@
 import axios from "axios";
 
-const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:3001/api";
+// En Vercel se usa "/api" (proxy en vercel.json) para que la cookie JWT sea del mismo
+// dominio (first-party) y funcione en Safari, iPhone, Brave y ventanas de incógnito.
+const esDespliegueVercel =
+  typeof window !== "undefined" && window.location.hostname.endsWith(".vercel.app");
+
+const API_BASE = esDespliegueVercel
+  ? "/api"
+  : import.meta.env.VITE_API_URL || "http://localhost:3001/api";
 
 export const api = axios.create({
   baseURL: API_BASE,

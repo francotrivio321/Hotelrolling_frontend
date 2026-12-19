@@ -13,7 +13,7 @@ const POR_PAGINA = 6;
 const LIMITE_CONSULTA = 50;
 
 const ORDENES = [
-  { valor: "recomendado", texto: "Recomendado (por número)" },
+  { valor: "recomendado", texto: "Recomendado" },
   { valor: "precio-asc", texto: "Precio: menor a mayor" },
   { valor: "precio-desc", texto: "Precio: mayor a menor" },
 ];

@@ -335,7 +335,7 @@ const DetalleHabitacion = ({ usuarioLogueado }) => {
                 type="button"
                 onClick={() => moverCarrusel(-1)}
                 aria-label="Foto anterior"
-                className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-obsidian/75 hover:bg-emerald-deep text-white flex items-center justify-center shadow-lg cursor-pointer"
+                className="absolute left-3 top-[38%] sm:top-1/2 -translate-y-1/2 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-obsidian/75 hover:bg-emerald-deep text-white flex items-center justify-center shadow-lg cursor-pointer"
               >
                 <ChevronLeft className="w-5 h-5" />
               </button>
@@ -343,19 +343,19 @@ const DetalleHabitacion = ({ usuarioLogueado }) => {
                 type="button"
                 onClick={() => moverCarrusel(1)}
                 aria-label="Foto siguiente"
-                className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-obsidian/75 hover:bg-emerald-deep text-white flex items-center justify-center shadow-lg cursor-pointer"
+                className="absolute right-3 top-[38%] sm:top-1/2 -translate-y-1/2 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-obsidian/75 hover:bg-emerald-deep text-white flex items-center justify-center shadow-lg cursor-pointer"
               >
                 <ChevronRight className="w-5 h-5" />
               </button>
 
-              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/35 to-transparent px-4 py-3.5 flex flex-wrap items-end justify-between gap-3 pointer-events-none">
+              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/35 to-transparent px-4 py-2.5 sm:py-3.5 flex flex-wrap items-end justify-between gap-3 pointer-events-none">
                 <div>
                   <span className="text-[11px] uppercase tracking-widest text-gold-light font-semibold block">
                     {fotoActual.etiqueta} · {indiceFoto + 1} / {CANTIDAD_FOTOS}
                   </span>
                   <p className="text-sm sm:text-base font-medium text-white">{fotoActual.titulo}</p>
                 </div>
-                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-obsidian/80 text-white text-xs font-medium">
+                <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-obsidian/80 text-white text-xs font-medium">
                   <Expand className="w-3.5 h-3.5" /> Tocá la foto para ampliar
                 </span>
               </div>
@@ -369,7 +369,7 @@ const DetalleHabitacion = ({ usuarioLogueado }) => {
                   onClick={() => setIndiceFoto(indice)}
                   aria-pressed={indiceFoto === indice}
                   aria-label={`Ver foto ${indice + 1}: ${foto.titulo}`}
-                  className={`relative rounded-2xl overflow-hidden aspect-[16/10] border-2 cursor-pointer transition-all ${
+                  className={`relative rounded-2xl overflow-hidden aspect-[16/10] bg-stone-200 border-2 cursor-pointer transition-all ${
                     indiceFoto === indice
                       ? "border-emerald-deep ring-2 ring-emerald-deep/30 shadow-md"
                       : "border-transparent opacity-75 hover:opacity-100"
@@ -379,7 +379,6 @@ const DetalleHabitacion = ({ usuarioLogueado }) => {
                     src={foto.url}
                     alt=""
                     onError={usarImagenRespaldo}
-                    loading="lazy"
                     className="w-full h-full object-cover"
                   />
                   <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent px-2.5 py-1.5 text-[11px] font-medium text-white text-left line-clamp-1">

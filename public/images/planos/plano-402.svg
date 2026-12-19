@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450">
+  <defs>
+    <pattern id="grid402" width="20" height="20" patternUnits="userSpaceOnUse">
+      <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#e7e5e4" stroke-width="0.7"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="450" fill="#FAF8F5"/>
+  <rect width="800" height="450" fill="url(#grid402)"/>
+
+  <rect x="24" y="18" width="405" height="36" rx="8" fill="#1B3B36"/>
+  <text x="40" y="41" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#E5C158">PLANO HAB. #402 · GRAND FAMILIAR · 68 m²</text>
+  <text x="776" y="40" text-anchor="end" font-family="Segoe UI, sans-serif" font-size="12" font-weight="600" fill="#57534e">Piso 4 · 10,00 m × 6,80 m</text>
+
+  <!-- Dimensions -->
+  <line x1="80" y1="78" x2="730" y2="78" stroke="#B8860B" stroke-width="1.5"/>
+  <line x1="80" y1="70" x2="80" y2="86" stroke="#B8860B" stroke-width="1.5"/>
+  <line x1="730" y1="70" x2="730" y2="86" stroke="#B8860B" stroke-width="1.5"/>
+  <rect x="360" y="66" width="90" height="22" rx="4" fill="#FAF8F5"/>
+  <text x="405" y="81" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" font-weight="700" fill="#B8860B">10,00 m</text>
+
+  <line x1="56" y1="100" x2="56" y2="395" stroke="#B8860B" stroke-width="1.5"/>
+  <line x1="48" y1="100" x2="64" y2="100" stroke="#B8860B" stroke-width="1.5"/>
+  <line x1="48" y1="395" x2="64" y2="395" stroke="#B8860B" stroke-width="1.5"/>
+  <text x="42" y="250" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" font-weight="700" fill="#B8860B" transform="rotate(-90 42 250)">6,80 m</text>
+
+  <!-- Main floor -->
+  <rect x="80" y="100" width="650" height="295" fill="#FFFFFF" stroke="#1B3B36" stroke-width="5"/>
+
+  <!-- Left Bedroom (King) -->
+  <rect x="80" y="100" width="295" height="295" fill="#FFFFFF" stroke="#1B3B36" stroke-width="3"/>
+  <rect x="110" y="122" width="170" height="145" rx="6" fill="#FAF8F5" stroke="#1B3B36" stroke-width="2"/>
+  <rect x="122" y="132" width="65" height="26" rx="4" fill="#FFFFFF" stroke="#78716c"/>
+  <rect x="202" y="132" width="65" height="26" rx="4" fill="#FFFFFF" stroke="#78716c"/>
+  <line x1="110" y1="174" x2="280" y2="174" stroke="#D4AF37" stroke-width="2"/>
+  <text x="195" y="216" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" font-weight="700" fill="#1B3B36">Dormitorio Principal</text>
+  <text x="195" y="234" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="10" fill="#78716c">Cama King · Smart TV 55"</text>
+
+  <!-- Main Bath (bottom-left) -->
+  <rect x="80" y="290" width="185" height="105" fill="#F5F3EE" stroke="#1B3B36" stroke-width="2.5"/>
+  <text x="172" y="340" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" font-weight="700" fill="#1B3B36">BAÑO PRINCIPAL</text>
+  <text x="172" y="358" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="10" fill="#78716c">Bañera + Doble bacha</text>
+
+  <!-- Connecting doorway indicator -->
+  <line x1="375" y1="175" x2="375" y2="255" stroke="#FFFFFF" stroke-width="7"/>
+  <path d="M 375 175 A 40 40 0 0 1 415 215" fill="none" stroke="#B8860B" stroke-width="2" stroke-dasharray="4,3"/>
+  <text x="375" y="162" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="10" font-weight="700" fill="#B8860B">Puerta conectada</text>
+
+  <!-- Right Bedroom (2 Twin Beds) -->
+  <rect x="445" y="122" width="105" height="145" rx="6" fill="#FAF8F5" stroke="#1B3B36" stroke-width="2"/>
+  <rect x="462" y="132" width="70" height="24" rx="4" fill="#FFFFFF" stroke="#78716c"/>
+  <text x="497" y="205" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="11" font-weight="700" fill="#1B3B36">Twin 1</text>
+
+  <rect x="575" y="122" width="105" height="145" rx="6" fill="#FAF8F5" stroke="#1B3B36" stroke-width="2"/>
+  <rect x="592" y="132" width="70" height="24" rx="4" fill="#FFFFFF" stroke="#78716c"/>
+  <text x="627" y="205" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="11" font-weight="700" fill="#1B3B36">Twin 2</text>
+  <text x="562" y="286" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" font-weight="700" fill="#1B3B36">AMBIENTE 2 · 2 CAMAS INDIVIDUALES</text>
+
+  <!-- Auxiliary Toilette (bottom-right) -->
+  <rect x="565" y="302" width="165" height="93" fill="#F5F3EE" stroke="#1B3B36" stroke-width="2.5"/>
+  <text x="647" y="346" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" font-weight="700" fill="#1B3B36">TOILETTE AUXILIAR</text>
+  <text x="647" y="364" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="10" fill="#78716c">2° Baño familiar</text>
+
+  <!-- Panoramic windows top -->
+  <line x1="120" y1="100" x2="690" y2="100" stroke="#0284c7" stroke-width="5"/>
+
+  <text x="405" y="428" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="11" fill="#57534e">2 ambientes comunicados para hasta 4 huéspedes · 2 Smart TV 55" · Baño principal + toilette</text>
+</svg>

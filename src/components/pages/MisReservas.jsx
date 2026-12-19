@@ -230,7 +230,7 @@ const MisReservas = () => {
                   className="w-full sm:w-36 h-28 object-cover rounded-xl bg-stone-200 shrink-0"
                 />
 
-                <div className="flex-1 space-y-1.5">
+                <div className="flex-1 min-w-0 space-y-1.5">
                   <div className="flex flex-wrap items-center gap-2">
                     <h2 className="font-display text-xl font-bold text-obsidian">
                       {habitacion ? (
@@ -251,8 +251,8 @@ const MisReservas = () => {
                   </div>
 
                   <ul className="flex flex-wrap gap-4 text-xs text-stone-600">
-                    <li className="inline-flex items-center gap-1.5">
-                      <CalendarDays className="w-4 h-4 text-gold" />
+                    <li className="inline-flex items-start gap-1.5">
+                      <CalendarDays className="w-4 h-4 text-gold shrink-0" />
                       {formatearFecha(reserva.fechaEntrada)} al {formatearFecha(reserva.fechaSalida)} ({noches}{" "}
                       {noches === 1 ? "noche" : "noches"})
                     </li>
@@ -276,32 +276,36 @@ const MisReservas = () => {
                   )}
                 </div>
 
-                <div className="w-full sm:w-auto flex sm:flex-col items-center sm:items-end justify-between gap-2 pt-3 sm:pt-0 border-t sm:border-t-0 border-stone-100">
-                  <div className="text-right">
-                    <span className="text-xs text-stone-500 block">Total</span>
+                <div className="w-full sm:w-auto shrink-0 flex flex-col sm:items-end gap-3 pt-3 sm:pt-0 border-t sm:border-t-0 border-stone-100">
+                  <div className="flex items-baseline justify-between gap-2 sm:block sm:text-right">
+                    <span className="text-xs text-stone-500 sm:block">Total</span>
                     <span className="text-lg font-bold text-emerald-deep">{formatearPrecio(reserva.precioTotal)}</span>
                   </div>
-                  {puedePagar && (
-                    <button
-                      type="button"
-                      onClick={() => pagarReserva(reserva)}
-                      disabled={ocupado}
-                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-white bg-sky-600 hover:bg-sky-700 px-3 py-1.5 rounded-lg transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
-                    >
-                      <CreditCard className="w-3.5 h-3.5" />
-                      {pagandoId === reserva._id ? "Redirigiendo..." : "Pagar con Mercado Pago"}
-                    </button>
-                  )}
-                  {puedeCancelar && (
-                    <button
-                      type="button"
-                      onClick={() => cancelarReserva(reserva)}
-                      disabled={ocupado}
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-red-700 hover:bg-red-50 border border-red-200 px-3 py-1.5 rounded-lg transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
-                    >
-                      <XCircle className="w-3.5 h-3.5" />
-                      {cancelandoId === reserva._id ? "Cancelando..." : "Cancelar"}
-                    </button>
+                  {(puedePagar || puedeCancelar) && (
+                    <div className="flex flex-wrap gap-2 sm:flex-col sm:items-end">
+                      {puedePagar && (
+                        <button
+                          type="button"
+                          onClick={() => pagarReserva(reserva)}
+                          disabled={ocupado}
+                          className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 whitespace-nowrap text-xs font-semibold text-white bg-sky-600 hover:bg-sky-700 px-3 py-2.5 sm:py-1.5 rounded-lg transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+                        >
+                          <CreditCard className="w-3.5 h-3.5" />
+                          {pagandoId === reserva._id ? "Redirigiendo..." : "Pagar con Mercado Pago"}
+                        </button>
+                      )}
+                      {puedeCancelar && (
+                        <button
+                          type="button"
+                          onClick={() => cancelarReserva(reserva)}
+                          disabled={ocupado}
+                          className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1 whitespace-nowrap text-xs font-semibold text-red-700 hover:bg-red-50 border border-red-200 px-3 py-2.5 sm:py-1.5 rounded-lg transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+                        >
+                          <XCircle className="w-3.5 h-3.5" />
+                          {cancelandoId === reserva._id ? "Cancelando..." : "Cancelar"}
+                        </button>
+                      )}
+                    </div>
                   )}
                 </div>
               </li>

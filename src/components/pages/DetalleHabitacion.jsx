@@ -315,15 +315,16 @@ const DetalleHabitacion = ({ usuarioLogueado }) => {
                 />
               </button>
 
-              <div className="absolute top-4 left-4 flex flex-wrap gap-2 pointer-events-none">
-                <span className="px-3.5 py-1 rounded-full text-xs font-semibold bg-obsidian/85 text-gold-light">
+              <div className="absolute top-3 left-3 right-3 sm:top-4 sm:left-4 sm:right-4 flex flex-wrap gap-1.5 sm:gap-2 pointer-events-none">
+                <span className="px-2.5 sm:px-3.5 py-0.5 sm:py-1 rounded-full text-[11px] sm:text-xs font-semibold bg-obsidian/85 text-gold-light">
                   {habitacion.tipo}
                 </span>
-                <span className="px-3.5 py-1 rounded-full text-xs font-semibold bg-white/95 text-obsidian">
-                  Habitación {habitacion.numero} · Piso {piso}
+                <span className="px-2.5 sm:px-3.5 py-0.5 sm:py-1 rounded-full text-[11px] sm:text-xs font-semibold bg-white/95 text-obsidian">
+                  <span className="sm:hidden">Hab.</span>
+                  <span className="hidden sm:inline">Habitación</span> {habitacion.numero} · Piso {piso}
                 </span>
                 <span
-                  className={`px-3 py-1 rounded-full text-xs font-semibold ${
+                  className={`px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full text-[11px] sm:text-xs font-semibold ${
                     habitacion.disponible ? "bg-emerald-deep/90 text-white" : "bg-red-900/90 text-red-50"
                   }`}
                 >
@@ -335,7 +336,7 @@ const DetalleHabitacion = ({ usuarioLogueado }) => {
                 type="button"
                 onClick={() => moverCarrusel(-1)}
                 aria-label="Foto anterior"
-                className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-obsidian/75 hover:bg-emerald-deep text-white flex items-center justify-center shadow-lg cursor-pointer"
+                className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-obsidian/75 hover:bg-emerald-deep text-white flex items-center justify-center shadow-lg cursor-pointer"
               >
                 <ChevronLeft className="w-5 h-5" />
               </button>
@@ -343,7 +344,7 @@ const DetalleHabitacion = ({ usuarioLogueado }) => {
                 type="button"
                 onClick={() => moverCarrusel(1)}
                 aria-label="Foto siguiente"
-                className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-obsidian/75 hover:bg-emerald-deep text-white flex items-center justify-center shadow-lg cursor-pointer"
+                className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-obsidian/75 hover:bg-emerald-deep text-white flex items-center justify-center shadow-lg cursor-pointer"
               >
                 <ChevronRight className="w-5 h-5" />
               </button>
@@ -355,7 +356,7 @@ const DetalleHabitacion = ({ usuarioLogueado }) => {
                   </span>
                   <p className="text-sm sm:text-base font-medium text-white">{fotoActual.titulo}</p>
                 </div>
-                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-obsidian/80 text-white text-xs font-medium">
+                <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-obsidian/80 text-white text-xs font-medium">
                   <Expand className="w-3.5 h-3.5" /> Tocá la foto para ampliar
                 </span>
               </div>
@@ -369,7 +370,7 @@ const DetalleHabitacion = ({ usuarioLogueado }) => {
                   onClick={() => setIndiceFoto(indice)}
                   aria-pressed={indiceFoto === indice}
                   aria-label={`Ver foto ${indice + 1}: ${foto.titulo}`}
-                  className={`relative rounded-2xl overflow-hidden aspect-[16/10] border-2 cursor-pointer transition-all ${
+                  className={`relative rounded-2xl overflow-hidden bg-stone-200 aspect-[16/10] border-2 cursor-pointer transition-all ${
                     indiceFoto === indice
                       ? "border-emerald-deep ring-2 ring-emerald-deep/30 shadow-md"
                       : "border-transparent opacity-75 hover:opacity-100"
@@ -379,7 +380,6 @@ const DetalleHabitacion = ({ usuarioLogueado }) => {
                     src={foto.url}
                     alt=""
                     onError={usarImagenRespaldo}
-                    loading="lazy"
                     className="w-full h-full object-cover"
                   />
                   <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent px-2.5 py-1.5 text-[11px] font-medium text-white text-left line-clamp-1">
@@ -405,14 +405,14 @@ const DetalleHabitacion = ({ usuarioLogueado }) => {
                     <Users className="w-4 h-4 text-gold" /> Hasta {habitacion.capacidad}{" "}
                     {Number(habitacion.capacidad) === 1 ? "huésped" : "huéspedes"}
                   </li>
-                  <li className="inline-flex items-center gap-1.5">
-                    <CalendarDays className="w-4 h-4 text-gold" /> Temporada:{" "}
+                  <li className="inline-flex items-start gap-1.5">
+                    <CalendarDays className="w-4 h-4 text-gold shrink-0 mt-0.5" /> Temporada:{" "}
                     {formatearFecha(habitacion.fechaInicioDisponible)} al{" "}
                     {formatearFecha(habitacion.fechaFinDisponible)}
                   </li>
                 </ul>
               </div>
-              <div className="text-right">
+              <div className="sm:text-right">
                 <span className="text-xs uppercase tracking-wider text-stone-500 block">Por noche</span>
                 <span className="text-3xl font-bold text-emerald-deep">{formatearPrecio(habitacion.precio)}</span>
                 <span className="text-xs text-stone-500 block">Impuestos incluidos</span>

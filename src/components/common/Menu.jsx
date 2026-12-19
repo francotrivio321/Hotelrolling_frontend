@@ -89,7 +89,7 @@ const Menu = ({ usuarioLogueado, setUsuarioLogueado }) => {
         </Link>
 
         {/* Enlaces desktop */}
-        <ul className="hidden lg:flex items-center gap-7">
+        <ul className="hidden lg:flex items-center gap-5 xl:gap-7">
           {ENLACES_PUBLICOS.map((link) => (
             <li key={link.to}>
               <NavLink to={link.to} end={link.end} className={claseLink}>

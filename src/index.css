@@ -31,4 +31,30 @@
   .font-display {
     font-family: var(--font-serif);
   }
+
+  /* Safari en iPhone: sin esto, un campo de fecha vacío queda más bajo que los demás */
+  input::-webkit-date-and-time-value {
+    min-height: 1.5em;
+    text-align: left;
+  }
+}
+
+/*
+  Ajustes solo para Safari en iPhone/iPad. Van fuera de @layer para ganarle a las
+  utilidades de Tailwind (por ejemplo text-sm en los inputs).
+*/
+@supports (-webkit-touch-callout: none) {
+  /* El estilo nativo de iOS ensancha los campos de fecha y los saca de su contenedor */
+  input[type="date"] {
+    -webkit-appearance: none;
+    appearance: none;
+    display: block;
+  }
+
+  /* Con menos de 16px Safari hace zoom al tocar un campo y la página queda corrida */
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
 }
